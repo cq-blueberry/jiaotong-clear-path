@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交大清朗同行｜校园网络文明与反诈智能体</title>
+  <meta name="description" content="交大清朗同行校园网络文明与反诈智能体原型">
+  <style>@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+
+:root {
+  --ink: #17324d; --muted: #6d7e8d; --navy: #183b59; --blue: #2672a3;
+  --cyan: #4db7b1; --mint: #e5f5f1; --line: #dbe7e5;
+  --red: #d96561; --yellow: #e6a93f; --shadow: 0 16px 50px rgba(22, 57, 77, 0.09);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: radial-gradient(circle at 85% 0%, rgba(77, 183, 177, 0.13), transparent 32rem), linear-gradient(180deg, #fbfdfc 0%, #f4f9f7 100%); font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+button, textarea { font: inherit; } button { cursor: pointer; }
+.app-shell { min-height: 100vh; }
+.topbar { max-width: 1200px; margin: 0 auto; padding: 22px 28px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: white; font-size: 21px; font-weight: 900; background: linear-gradient(145deg, var(--navy), var(--blue)); box-shadow: 0 8px 18px rgba(38,114,163,.2); }
+.brand-name { font-size: 17px; font-weight: 900; letter-spacing: .02em; }
+.brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.topbar-meta { color: var(--muted); font-size: 12px; display: flex; gap: 9px; align-items: center; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #49b68e; box-shadow: 0 0 0 4px #dcf4e9; }
+.divider { width: 1px; height: 16px; background: var(--line); }
+main { max-width: 1200px; margin: 0 auto; padding: 20px 28px 50px; }
+.hero { display: grid; grid-template-columns: 1.12fr .88fr; gap: 28px; align-items: center; min-height: 380px; }
+.eyebrow { color: var(--cyan); font-size: 12px; font-weight: 900; letter-spacing: .2em; margin: 0 0 16px; }
+.hero h1 { font-size: clamp(36px, 5vw, 62px); line-height: 1.16; letter-spacing: -.055em; margin: 0; font-weight: 900; }
+.hero h1 em { color: var(--blue); font-style: normal; }
+.hero-text { color: var(--muted); font-size: 16px; line-height: 1.9; max-width: 600px; margin: 22px 0; }
+.hero-actions { display: flex; gap: 10px; }
+.button { border: 0; border-radius: 12px; padding: 12px 18px; font-size: 14px; font-weight: 700; transition: .2s ease; }
+.button-primary { color: white; background: var(--navy); box-shadow: 0 8px 18px rgba(24,59,89,.18); }
+.button-primary:hover { background: #0e2b46; transform: translateY(-1px); }
+.button-ghost { color: var(--navy); background: white; border: 1px solid var(--line); }
+.button-ghost:hover { border-color: var(--cyan); }
+.hero-note { display: flex; gap: 8px; align-items: center; color: #78908e; font-size: 12px; margin-top: 22px; }
+.note-icon { width: 18px; height: 18px; border: 1px solid #a8cfca; color: #4e9a95; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.hero-art { min-height: 310px; position: relative; display: grid; place-items: center; }
+.orbit { position: absolute; border: 1px solid rgba(77,183,177,.25); border-radius: 50%; transform: rotate(-20deg); }
+.orbit-one { width: 295px; height: 185px; }
+.orbit-two { width: 395px; height: 245px; transform: rotate(24deg); border-color: rgba(38,114,163,.16); }
+.signal-core { width: 170px; height: 170px; border-radius: 48% 52% 56% 44%; display: grid; place-items: center; color: white; font-size: 64px; font-weight: 900; background: linear-gradient(145deg, var(--navy), #2f7892); box-shadow: 0 25px 45px rgba(24,59,89,.23); transform: rotate(-8deg); }
+.signal-core span { transform: rotate(8deg); }
+.signal-card { position: absolute; padding: 10px 13px; border: 1px solid rgba(219,231,229,.9); border-radius: 14px; background: rgba(255,255,255,.88); backdrop-filter: blur(8px); box-shadow: var(--shadow); }
+.signal-card span { display: block; font-size: 11px; color: var(--muted); }
+.signal-card strong { display: block; font-size: 20px; margin-top: 3px; }
+.signal-card-one { top: 40px; left: 8%; } .signal-card-two { right: 2%; bottom: 45px; }
+.dashboard { display: grid; grid-template-columns: 1fr 350px; gap: 20px; align-items: start; }
+.main-column, .side-column { display: grid; gap: 20px; }
+.panel { background: rgba(255,255,255,.92); border: 1px solid rgba(219,231,229,.9); border-radius: 22px; box-shadow: var(--shadow); }
+.input-panel { padding: 23px; }
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.panel-head.compact { margin-bottom: 18px; }
+.panel-kicker { font-family: "DM Sans", sans-serif; font-size: 10px; color: var(--cyan); letter-spacing: .16em; font-weight: 900; }
+.panel h2 { font-size: 20px; margin: 6px 0 0; letter-spacing: -.02em; }
+.privacy-pill { background: #eff8f5; color: #55918d; border-radius: 20px; padding: 6px 10px; font-size: 11px; white-space: nowrap; }
+.sample-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 21px 0 12px; }
+.sample-label { font-size: 12px; color: var(--muted); margin-right: 3px; }
+.sample-chip { border: 1px solid #d8e8e6; background: #f8fcfb; color: #4a7775; border-radius: 99px; padding: 7px 12px; font-size: 12px; }
+.sample-chip:hover, .sample-chip.active { background: var(--mint); border-color: #9bc9c3; }
+textarea { display: block; width: 100%; min-height: 156px; resize: vertical; border: 1px solid var(--line); border-radius: 15px; padding: 16px; outline: none; line-height: 1.75; color: var(--ink); background: #fbfdfc; }
+textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.14); }
+.input-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 13px; color: #8a9a9f; font-size: 11px; }
+.analyze-button { padding: 12px 18px; } .button-icon { margin-right: 4px; }
+.result-panel { min-height: 240px; padding: 23px; }
+.empty-state { min-height: 220px; display: grid; place-content: center; text-align: center; }
+.empty-icon { width: 48px; height: 48px; display: grid; place-items: center; margin: 0 auto 13px; border-radius: 50%; color: #4da69e; background: #e8f7f3; font-size: 20px; }
+.empty-state h3 { margin: 0; font-size: 17px; } .empty-state p { color: var(--muted); font-size: 13px; margin: 9px auto 0; max-width: 310px; line-height: 1.65; }
+.hidden { display: none !important; }
+.risk-badge { padding: 8px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #eff8f5; color: #4e8e86; }
+.risk-badge.high { background: #fff0ed; color: #c65f55; } .risk-badge.medium { background: #fff6e8; color: #b8781d; }
+.risk-overview { display: flex; gap: 22px; align-items: center; margin: 22px 0; }
+.score-ring { width: 106px; height: 106px; flex: 0 0 auto; border-radius: 50%; display: grid; place-content: center; text-align: center; color: var(--navy); background: conic-gradient(var(--cyan) 0deg, #e8f1f0 0deg); box-shadow: inset 0 0 0 9px white; }
+.score-ring span { font-size: 31px; font-weight: 900; line-height: 1; } .score-ring small { color: var(--muted); font-size: 10px; margin-top: 5px; }
+.risk-copy { flex: 1; } .result-summary { font-size: 14px; line-height: 1.7; margin: 0 0 15px; }
+.confidence-row { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+.confidence-track { flex: 1; height: 7px; border-radius: 8px; background: #edf3f2; overflow: hidden; } .confidence-track div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--blue)); width: 0; transition: width .5s ease; }
+.confidence-row strong { color: var(--navy); font-size: 12px; }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; border-top: 1px solid #edf2f1; padding-top: 19px; }
+.result-section h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; margin: 0 0 10px; }
+.section-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; } .dot-red { background: #e18a83; } .dot-blue { background: #6ca9ce; }
+.result-section ul, .result-section ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.evidence-box { background: #f3f8f7; border: 1px solid #e0efec; border-radius: 14px; margin-top: 18px; padding: 13px 14px; }
+.evidence-head { display: flex; align-items: center; gap: 8px; } .evidence-icon { width: 25px; height: 25px; border-radius: 8px; display: grid; place-items: center; color: #3f958d; background: #dff3ef; }
+.evidence-head strong, .evidence-head span { display: block; } .evidence-head strong { font-size: 12px; } .evidence-head div span { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.evidence-box p { color: #55716f; font-size: 12px; line-height: 1.7; margin: 10px 0 0; }
+.result-footer { display: flex; justify-content: space-between; color: #9aa9ab; font-size: 11px; margin-top: 16px; } .result-footer strong { color: #617b7c; font-weight: 500; }
+.text-button { border: 0; color: #3c8e89; background: transparent; font-size: 11px; padding: 0; }
+.process-panel, .values-panel, .quiz-panel { padding: 20px; }
+.workflow-step { display: flex; gap: 11px; align-items: flex-start; } .step-number { width: 25px; height: 25px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; color: white; background: var(--navy); font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 700; }
+.workflow-step:not(.active) .step-number { color: #5c8c8a; background: #e7f3f0; }
+.workflow-step strong { font-size: 13px; } .workflow-step p { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 3px 0 0; }
+.workflow-line { height: 18px; border-left: 1px dashed #b5d6d2; margin-left: 12px; }
+.values-panel { background: linear-gradient(145deg, #eef9f5, #e6f4f4); border-color: #d8eeea; }
+.values-panel h2 { font-size: 17px; line-height: 1.45; margin-bottom: 18px; }
+.value-item { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; border-top: 1px solid rgba(128,182,175,.2); }
+.value-item > span { color: #58a49d; font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; }
+.value-item strong { font-size: 12px; } .value-item p { margin: 2px 0 0; color: #6d908d; font-size: 11px; line-height: 1.5; }
+.quiz-top { display: flex; justify-content: space-between; align-items: center; } .quiz-top > span:last-child { color: #98a6a9; font-family: "DM Sans", sans-serif; font-size: 11px; }
+.quiz-panel h2 { font-size: 15px; line-height: 1.5; margin: 13px 0; } .quiz-options { display: grid; gap: 7px; }
+.quiz-options button { border: 1px solid var(--line); border-radius: 10px; color: #60767a; background: #fbfdfd; text-align: left; padding: 9px 10px; font-size: 11px; }
+.quiz-options button:hover { border-color: #82bdb8; background: #f0f9f6; } .quiz-options button.correct { border-color: #6ec0a7; background: #e9f8f0; color: #287857; } .quiz-options button.wrong { border-color: #e2a19a; background: #fff0ed; color: #b65b51; }
+.quiz-feedback { color: #5b817d; font-size: 11px; line-height: 1.55; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #c7ddda; }
+.footer { max-width: 1200px; margin: 0 auto; padding: 0 28px 24px; display: flex; justify-content: space-between; gap: 20px; color: #98a8aa; font-size: 10px; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-art { min-height: 240px; order: -1; } .dashboard { grid-template-columns: 1fr; } .side-column { grid-template-columns: 1fr 1fr; align-items: start; } .quiz-panel { grid-column: span 2; } }
+@media (max-width: 600px) { .topbar { padding: 17px 16px; } .topbar-meta { display: none; } main { padding: 18px 16px 40px; } .hero { min-height: 0; } .hero h1 { font-size: 39px; } .hero-art { min-height: 205px; } .orbit-one { width: 230px; height: 145px; } .orbit-two { width: 300px; height: 190px; } .signal-core { width: 126px; height: 126px; font-size: 48px; } .signal-card-one { left: 0; top: 15px; } .signal-card-two { right: 0; bottom: 15px; } .result-grid { grid-template-columns: 1fr; } .side-column { grid-template-columns: 1fr; } .quiz-panel { grid-column: auto; } .footer { padding: 0 16px 18px; display: block; line-height: 1.8; } }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">清</div>
+        <div>
+          <div class="brand-name">交大清朗同行</div>
+          <div class="brand-sub">校园网络文明与反诈智能体</div>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="status-dot"></span>
+        <span>演示模式</span>
+        <span class="divider"></span>
+        <span>数智新技艺 · 智能体应用</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">JIAOTONG CLEAR PATH</p>
+          <h1>把“感觉不对”变成<br><em>可核验的行动</em></h1>
+          <p class="hero-text">输入一段聊天、短信或社交平台内容，智能体帮你拆解风险线索，生成核验路径，提醒你把重要决定交给官方渠道。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#analyzer">开始分析</a>
+            <button class="button button-ghost" id="loadExampleTop">载入示例</button>
+          </div>
+          <div class="hero-note">
+            <span class="note-icon">i</span>
+            <span>分析结果用于辅助判断，不替代学校、公安或平台的正式结论。</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="网络文明与安全插画">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="signal-card signal-card-one"><span>风险线索</span><strong>3</strong></div>
+          <div class="signal-card signal-card-two"><span>核验路径</span><strong>已生成</strong></div>
+          <div class="signal-core"><span>清</span></div>
+        </div>
+      </section>
+
+      <section class="dashboard" id="analyzer">
+        <div class="main-column">
+          <div class="panel input-panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">01 / 输入内容</span>
+                <h2>把你看到的内容贴进来</h2>
+              </div>
+              <span class="privacy-pill">本页不保存输入</span>
+            </div>
+            <div class="sample-row">
+              <span class="sample-label">快速示例</span>
+              <button class="sample-chip" data-case="scam">校园补贴短信</button>
+              <button class="sample-chip" data-case="official">官方通知</button>
+              <button class="sample-chip" data-case="rumor">未经证实的传言</button>
+              <button class="sample-chip" data-case="job">付费内推实习</button>
+              <button class="sample-chip" data-case="ticket">航班退改签</button>
+            </div>
+            <textarea id="inputText" placeholder="例如：您好，您有一笔校园补贴待领取，请点击链接填写身份证和验证码……"></textarea>
+            <div class="input-foot">
+              <span id="charCount">0 / 1000</span>
+              <button class="button button-primary analyze-button" id="analyzeButton"><span class="button-icon">✦</span> 开始分析</button>
+            </div>
+          </div>
+
+          <div class="panel result-panel" id="resultPanel">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon">✦</div>
+              <h3>等待你的第一条内容</h3>
+              <p>从上面的快速示例开始，看看智能体如何把风险拆成可核验的线索。</p>
+            </div>
+            <div id="resultContent" class="hidden">
+              <div class="panel-head result-head">
+                <div>
+                  <span class="panel-kicker">02 / 分析结果</span>
+                  <h2 id="resultTitle">风险分析</h2>
+                </div>
+                <div class="risk-badge" id="riskBadge">待判断</div>
+              </div>
+              <div class="risk-overview">
+                <div class="score-ring" id="scoreRing"><span id="scoreNumber">0</span><small>风险指数</small></div>
+                <div class="risk-copy">
+                  <p class="result-summary" id="resultSummary"></p>
+                  <div class="confidence-row"><span>分析置信度</span><div class="confidence-track"><div id="confidenceBar"></div></div><strong id="confidenceText">0%</strong></div>
+                </div>
+              </div>
+              <div class="result-grid">
+                <div class="result-section">
+                  <h3><span class="section-dot dot-red"></span>我看到了什么</h3>
+                  <ul id="clueList"></ul>
+                </div>
+                <div class="result-section">
+                  <h3><span class="section-dot dot-blue"></span>你可以怎么做</h3>
+                  <ol id="actionList"></ol>
+                </div>
+              </div>
+              <div class="evidence-box">
+                <div class="evidence-head"><span class="evidence-icon">⌁</span><div><strong>证据卡</strong><span>方便你向同学解释这条判断从哪里来</span></div></div>
+                <p id="evidenceText"></p>
+              </div>
+              <div class="result-footer">
+                <span>生成时间 <strong id="resultTime">--</strong></span>
+                <button class="text-button" id="copyResult">复制行动建议</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side-column">
+          <div class="panel process-panel">
+            <div class="panel-head compact">
+              <div>
+                <span class="panel-kicker">AI WORKFLOW</span>
+                <h2>它怎样帮助你</h2>
+              </div>
+            </div>
+            <div class="workflow">
+              <div class="workflow-step active"><span class="step-number">1</span><div><strong>识别线索</strong><p>提取链接、催促、索要隐私等信号</p></div></div>
+              <div class="workflow-line"></div>
+              <div class="workflow-step"><span class="step-number">2</span><div><strong>解释风险</strong><p>把判断依据说清楚，避免只给结论</p></div></div>
+              <div class="workflow-line"></div>
+              <div class="workflow-step"><span class="step-number">3</span><div><strong>生成行动</strong><p>给出核验、留证和求助路径</p></div></div>
+            </div>
+          </div>
+
+          <div class="panel values-panel">
+            <span class="panel-kicker">清朗小课堂</span>
+            <h2>遇到可疑信息，先做三件事</h2>
+            <div class="value-item"><span>01</span><div><strong>停一下</strong><p>不在催促中做决定</p></div></div>
+            <div class="value-item"><span>02</span><div><strong>核一下</strong><p>从官网、官方 App 或校内通知入口核验</p></div></div>
+            <div class="value-item"><span>03</span><div><strong>留一下</strong><p>保存原文、链接、账号和时间</p></div></div>
+          </div>
+
+          <div class="panel quiz-panel">
+            <div class="quiz-top"><span class="panel-kicker">一分钟自测</span><span id="quizProgress">1 / 3</span></div>
+            <h2 id="quizQuestion">对方要求你提供短信验证码，最稳妥的做法是？</h2>
+            <div class="quiz-options" id="quizOptions">
+              <button data-answer="0">先看金额，小额可以提供</button>
+              <button data-answer="1">停止操作，通过官方渠道核验</button>
+              <button data-answer="2">转发给同学问问</button>
+            </div>
+            <div class="quiz-feedback hidden" id="quizFeedback"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>交大清朗同行 · 原型版本 0.1</span>
+      <span>AI 生成合成内容如被使用，提交时请按规定标识并保留创作过程材料</span>
+    </footer>
+  </div>
+  <script>const DEMO_CASES = {
+  scam: "您好，您有一笔校园补贴待领取。请在今天18:00前点击 http://campus-butie.example.cn 填写身份证号码和短信验证码，逾期将无法领取。",
+  official: "学校教务处通知：2026—2027学年第一学期期末考试安排已发布，请登录学校教务系统查看本人考试时间和考场。请以教务系统页面为准。",
+  rumor: "听说学校下周要取消所有奖学金，大家赶紧把这条消息转到班群，晚了就来不及了。",
+  job: "学长内推大厂实习，付费内推保过面试，名额只剩2个，先交2000保证金锁定，加微信私聊。",
+  ticket: "您预订的航班已取消，办理退改签请点击链接填写银行卡和验证码领取理赔，逾期作废。"
+};
+
+const QUIZ = [
+  { question: "对方要求你提供短信验证码，最稳妥的做法是？", options: ["先看金额，小额可以提供", "停止操作，通过官方渠道核验", "转发给同学问问"], answer: 1, feedback: "正确。验证码属于高敏感信息，不应向陌生人或不明页面提供。" },
+  { question: "看到“马上转发，否则就来不及”的消息，先做什么？", options: ["立即转发", "先核验来源和发布时间", "删掉不看"], answer: 1, feedback: "正确。先核验来源和时间，再决定是否转发，能减少谣言扩散。" },
+  { question: "最可靠的学校通知核验入口通常是？", options: ["陌生链接", "同学转述", "学校官网或官方系统"], answer: 2, feedback: "正确。优先使用学校官网、官方 App 或校内系统等可追溯入口。" }
+];
+
+const $ = function(selector) { return document.querySelector(selector); };
+const input = $("#inputText");
+const analyzeButton = $("#analyzeButton");
+const charCount = $("#charCount");
+let quizIndex = 0;
+
+function updateCount() { charCount.textContent = input.value.length + " / 1000"; }
+
+function fillExample(name) {
+  input.value = DEMO_CASES[name];
+  document.querySelectorAll(".sample-chip").forEach(function(chip) { chip.classList.remove("active"); });
+  const selected = document.querySelector('[data-case="' + name + '"]');
+  if (selected) selected.classList.add("active");
+  updateCount();
+  input.focus();
+}
+
+function scoreText(text) {
+  const checks = [
+    { re: /(验证码|短信码|动态码)/i, clue: "索要短信验证码，可能导致账户或资金被控制", weight: 28 },
+    { re: /(身份证|银行卡|密码|个人信息)/i, clue: "要求提供身份证、银行卡或其他敏感信息", weight: 24 },
+    { re: /(点击|链接|网址|http|二维码)/i, clue: "引导点击外部链接或二维码，需先确认域名和来源", weight: 18 },
+    { re: /(马上|立即|逾期|最后|不然|否则|截止)/i, clue: "使用强时间压力推动你立刻操作", weight: 12 },
+    { re: /(转发|转到|转给|群里|赶紧)/i, clue: "鼓励快速转发，但没有给出可核验的原始来源", weight: 18 },
+    { re: /(听说|据说|网传|爆料)/i, clue: "信息来自转述，没有原始出处", weight: 14 },
+    { re: /(刷单|返佣|做任务赚钱|日赚|躺赚)/i, clue: "刷单返佣类话术，是典型诈骗套路", weight: 30 },
+    { re: /(垫付|先交钱|先付款|保证金)/i, clue: "要求先垫付或交保证金，资金风险高", weight: 20 },
+    { re: /(我是辅导员|我是老师|我是客服|我是警察|我是工作人员|我是学长|我是学姐)/i, clue: "自称特定身份，但身份未经核验", weight: 20 },
+    { re: /(个人账户|扫码转账|扫码付款|转到.{0,8}账户|转账到)/i, clue: "要求向个人账户转账或扫码付款", weight: 26 },
+    { re: /(加微信|加QQ|加客服|私聊我|加好友)/i, clue: "引导脱离官方渠道私下联系", weight: 12 },
+    { re: /(快递.{0,6}退款|退改签|航班取消|理赔|退票手续费)/i, clue: "以退款、退改签或理赔为由引导操作", weight: 18 },
+    { re: /(内推.{0,6}收费|保过|包过|交钱.{0,6}名额|付费内推)/i, clue: "以收费内推、保过名额为诱饵", weight: 24 },
+    { re: /(高薪兼职|轻松月入|零门槛赚钱)/i, clue: "高收益兼职话术，与付出明显不匹配", weight: 16 }
+  ];
+  const clues = [];
+  let score = 8;
+  checks.forEach(function(item) {
+    if (item.re.test(text)) { score += item.weight; clues.push({ text: item.clue, weight: item.weight }); }
+  });
+  if (/(官方|教务处|学校官网|教务系统|辅导员通知)/.test(text)) {
+    if (score > 20) { score += 10; clues.push({ text: "自称官方或校方身份，但同时要求外链、转账或敏感操作，身份未经核验", weight: 10 }); }
+    else { clues.push({ text: "出现了可追溯的官方核验入口，仍建议手动打开官方渠道确认", weight: 0 }); }
+  }
+  score = Math.max(4, Math.min(96, score));
+  return { score: score, clues: clues };
+}
+
+function buildResult(text) {
+  const scored = scoreText(text);
+  const score = scored.score;
+  const clues = scored.clues;
+  const high = score >= 60;
+  const medium = score >= 30 && score < 60;
+  const level = high ? "高风险" : (medium ? "需要核验" : "暂未发现明显风险");
+  const badge = high ? "high" : (medium ? "medium" : "low");
+  const summary = high ? "这段内容同时出现了敏感信息索取和外部操作引导，建议立即停止操作，先留存证据，再通过官方渠道核验。" : (medium ? "这段内容有若干需要核验的信号，建议不要直接转发或按提示操作，先确认来源、发布主体和链接域名。" : "目前没有发现明显的高风险组合，但仍应以学校官网、官方系统或权威平台的原始信息为准。");
+  const actions = high ? ["不要点击链接，不要填写身份证、银行卡、密码或验证码", "截图保存原文、账号、链接和接收时间", "通过学校官网、官方 App 或 96110 等正规渠道核验", "如果已经转账或泄露信息，尽快联系银行和警方"] : (medium ? ["暂停转发和操作，核对发布者身份", "手动打开官方入口，不要使用消息中的链接", "向学院辅导员、学校保卫处或平台举报入口咨询"] : ["打开学校官网或官方系统核对原始通知", "确认发布时间、发布主体和可验证的联系方式", "无法核实时先不转发"]);
+  const evidence = clues.length ? "本次判断来自 " + clues.length + " 个可见线索：" + clues.map(function(item) { return item.text; }).join("；") + "。这是一份辅助分析结果，最终应以官方核验为准。" : "本次没有匹配到明显的风险线索。请继续检查来源、时间、链接域名和信息是否可在官方渠道找到。";
+  const confidence = Math.min(96, 62 + clues.length * 7 + (high ? 8 : 0));
+  return { score: score, level: level, badge: badge, summary: summary, actions: actions, evidence: evidence, confidence: confidence, clues: clues };
+}
+
+function renderResult(result) {
+  $("#emptyState").classList.add("hidden");
+  $("#resultContent").classList.remove("hidden");
+  const badge = $("#riskBadge");
+  badge.textContent = result.level;
+  badge.className = "risk-badge " + (result.badge === "low" ? "" : result.badge);
+  $("#scoreNumber").textContent = result.score;
+  const color = result.badge === "high" ? "#d96561" : (result.badge === "medium" ? "#e6a93f" : "#4db7b1");
+  $("#scoreRing").style.background = "conic-gradient(" + color + " " + (result.score * 3.6) + "deg, #e8f1f0 0deg)";
+  $("#resultSummary").textContent = result.summary;
+  $("#confidenceBar").style.width = result.confidence + "%";
+  $("#confidenceText").textContent = result.confidence + "%";
+  $("#clueList").innerHTML = result.clues.length ? result.clues.map(function(clue) { return "<li>" + clue.text + "</li>"; }).join("") : "<li>暂未发现明确风险线索</li>";
+  $("#actionList").innerHTML = result.actions.map(function(action) { return "<li>" + action + "</li>"; }).join("");
+  $("#evidenceText").textContent = result.evidence;
+  $("#resultTime").textContent = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+  $("#resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function analyze() {
+  const text = input.value.trim();
+  if (!text) { input.focus(); input.setCustomValidity("请先输入一段需要分析的内容"); input.reportValidity(); return; }
+  input.setCustomValidity("");
+  analyzeButton.disabled = true;
+  analyzeButton.innerHTML = '<span class="button-icon">…</span> 分析中';
+  await new Promise(function(resolve) { setTimeout(resolve, 420); });
+  let result = null;
+  if (location.protocol !== "file:") {
+    try {
+      const response = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1000) }) });
+      if (response.ok) result = await response.json();
+    } catch (error) { result = null; }
+  }
+  renderResult(result && result.summary ? result : buildResult(text.slice(0, 1000)));
+  analyzeButton.disabled = false;
+  analyzeButton.innerHTML = '<span class="button-icon">✦</span> 开始分析';
+}
+
+function initQuiz() {
+  const item = QUIZ[quizIndex];
+  $("#quizQuestion").textContent = item.question;
+  $("#quizProgress").textContent = (quizIndex + 1) + " / " + QUIZ.length;
+  $("#quizFeedback").classList.add("hidden");
+  $("#quizOptions").innerHTML = item.options.map(function(option, index) { return '<button data-answer="' + index + '">' + option + "</button>"; }).join("");
+  $("#quizOptions").querySelectorAll("button").forEach(function(button) {
+    button.addEventListener("click", function() {
+      const selected = Number(button.dataset.answer);
+      $("#quizOptions").querySelectorAll("button").forEach(function(btn) { btn.disabled = true; });
+      button.classList.add(selected === item.answer ? "correct" : "wrong");
+      if (selected !== item.answer) $("#quizOptions").querySelectorAll("button")[item.answer].classList.add("correct");
+      $("#quizFeedback").textContent = item.feedback;
+      $("#quizFeedback").classList.remove("hidden");
+      setTimeout(function() { quizIndex = (quizIndex + 1) % QUIZ.length; initQuiz(); }, 1800);
+    });
+  });
+}
+
+document.querySelectorAll(".sample-chip").forEach(function(chip) { chip.addEventListener("click", function() { fillExample(chip.dataset.case); }); });
+$("#loadExampleTop").addEventListener("click", function() { fillExample("scam"); });
+analyzeButton.addEventListener("click", analyze);
+input.addEventListener("input", updateCount);
+$("#copyResult").addEventListener("click", async function() {
+  const text = $("#resultSummary").textContent + "\n\n你可以怎么做\n" + Array.from($("#actionList").querySelectorAll("li")).map(function(li) { return "- " + li.textContent; }).join("\n") + "\n\n证据卡\n" + $("#evidenceText").textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    $("#copyResult").textContent = "已复制";
+    setTimeout(function() { $("#copyResult").textContent = "复制行动建议"; }, 1500);
+  } catch (error) { $("#copyResult").textContent = "复制失败，请手动记录"; }
+});
+initQuiz();
+updateCount();
+</script>
+</body>
+</html>
