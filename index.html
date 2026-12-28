@@ -91,6 +91,17 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
 .result-footer { display: flex; justify-content: space-between; color: #9aa9ab; font-size: 11px; margin-top: 16px; } .result-footer strong { color: #617b7c; font-weight: 500; }
 .text-button { border: 0; color: #3c8e89; background: transparent; font-size: 11px; padding: 0; }
 .process-panel, .values-panel, .quiz-panel { padding: 20px; }
+.verify-panel { padding: 20px; }
+.verify-panel h2 { font-size: 15px; line-height: 1.5; margin: 10px 0 4px; }
+.verify-group { margin-top: 12px; }
+.verify-group > strong { font-size: 12px; color: #2f6f6a; }
+.verify-list { display: grid; gap: 6px; margin-top: 6px; }
+.verify-item { display: flex; justify-content: space-between; gap: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fbfdfd; padding: 8px 10px; font-size: 11px; color: #60767a; line-height: 1.5; }
+.verify-item b { color: #2c4a4d; white-space: nowrap; }
+.verify-item a { color: #2f6f6a; text-decoration: none; font-weight: 600; }
+.case-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.case-tags span { border: 1px solid #c7ddda; border-radius: 999px; padding: 3px 9px; font-size: 11px; color: #2f6f6a; background: #f0f9f6; }
+
 .workflow-step { display: flex; gap: 11px; align-items: flex-start; } .step-number { width: 25px; height: 25px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; color: white; background: var(--navy); font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 700; }
 .workflow-step:not(.active) .step-number { color: #5c8c8a; background: #e7f3f0; }
 .workflow-step strong { font-size: 13px; } .workflow-step p { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 3px 0 0; }
@@ -255,6 +266,37 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
             </div>
             <div class="quiz-feedback hidden" id="quizFeedback"></div>
           </div>
+          <div class="panel verify-panel">
+            <span class="panel-kicker">校园核验入口</span>
+            <h2>判断完风险，下一步去哪里核实</h2>
+            <div class="verify-group"><strong>校内官方渠道</strong>
+              <div class="verify-list">
+                <div class="verify-item"><span>学校官网与各部门通知</span><a href="https://www.cqjtu.edu.cn" target="_blank" rel="noopener">cqjtu.edu.cn</a></div>
+                <div class="verify-item"><span>教务系统：考试、选课、成绩以系统页面为准</span><b>本人账号登录</b></div>
+                <div class="verify-item"><span>财务系统：补贴、退费只认财务处通知</span><b>不点短信链接</b></div>
+                <div class="verify-item"><span>保卫处 / 辅导员：当面或电话核实身份类要求</span><b>不转个人账户</b></div>
+              </div>
+            </div>
+            <div class="verify-group"><strong>全国官方反诈渠道</strong>
+              <div class="verify-list">
+                <div class="verify-item"><span>国家反诈中心 App：举报与预警</span><b>应用商店下载</b></div>
+                <div class="verify-item"><span>反诈劝阻专线</span><b>96110</b></div>
+                <div class="verify-item"><span>涉诈短信 / 电话举报</span><b>12381</b></div>
+                <div class="verify-item"><span>已被骗或正在转账</span><b>立即打 110</b></div>
+              </div>
+            </div>
+            <div class="verify-group"><strong>留证与求助顺序</strong>
+              <div class="verify-list">
+                <div class="verify-item"><span>截图保存原文、链接、账号、时间，不删聊天记录</span><b>先留证</b></div>
+                <div class="verify-item"><span>联系辅导员或保卫处说明情况</span><b>再求助</b></div>
+                <div class="verify-item"><span>涉钱立即联系银行止付并报警</span><b>抢时间</b></div>
+              </div>
+            </div>
+            <div class="verify-group"><strong>校园常见诈骗案例库</strong>
+              <div class="case-tags"><span>补贴退费</span><span>刷单返佣</span><span>冒充辅导员</span><span>付费内推</span><span>航班退改签</span><span>快递理赔</span><span>奖学金传言</span><span>二手交易</span></div>
+            </div>
+          </div>
+
         </aside>
       </section>
     </main>
