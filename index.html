@@ -204,6 +204,17 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
 .exam-opts button.correct{border-color:#6ec0a7;background:#e9f8f0;color:#287857}
 .exam-opts button.wrong{border-color:#e2a19a;background:#fff0ed;color:#b65b51}
 .exam-score{font-size:44px;font-weight:900;color:#2f6f6a;font-family:"DM Sans",sans-serif}
+
+.aitrain-panel{margin-top:22px;padding:24px}
+.aitrain-panel h2{font-size:20px;margin:8px 0 6px}
+.train-card{max-width:680px;border:1px solid var(--line);border-radius:16px;padding:18px;background:#fbfdfd}
+.train-card h4{margin:0 0 8px;font-size:15px;color:#2c4a4d}
+.train-card p{font-size:13px;color:#4a6367;line-height:1.75;margin:0 0 10px}
+.signal-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.signal-chips span{font-size:11px;color:#b65b51;border:1px solid #e2a19a;border-radius:999px;padding:3px 10px;background:#fff7f5}
+.train-btns{display:flex;gap:10px}
+.train-btns button{flex:1;border-radius:12px;padding:12px;font-size:14px;cursor:pointer;border:1px solid var(--line);background:#fff;color:#2c4a4d}
+.train-btns button:hover{border-color:#82bdb8;background:#f0f9f6}
 </style>
 </head>
 <body>
@@ -440,6 +451,15 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
         <div class="exam-progress"><i id="examBar"></i></div>
         <div class="exam-q" id="examBox">
           <button class="report-btn" id="examStart" style="font-size:14px;padding:10px 22px">开始测验（随机 10 题）</button>
+        </div>
+      </section>
+
+      <section class="panel aitrain-panel" id="aiTrain">
+        <span class="panel-kicker">AI 虚假信息识别专项 · TRUE OR FAKE</span>
+        <h2>真假辨别训练：这是真的，还是 AI 伪造的？</h2>
+        <p class="exam-meta">6 个校园场景，含 1 个真实通知对照。看识别信号，判断真假，答完给解析和得分。</p>
+        <div class="train-card" id="trainBox">
+          <button class="report-btn" id="trainStart" style="font-size:14px;padding:10px 22px">开始训练（6 题）</button>
         </div>
       </section>
     </main>
@@ -815,6 +835,31 @@ function examRender() {
   }));
 }
 document.getElementById("examStart").addEventListener("click", examStart);
+
+const TRAIN = [["AI换脸冒充老师视频借钱", "视频里“老师”说家里急事，让你先转3000到朋友账户，画面嘴型对不上、眨眼很少，还催你保密别打电话。", ["突然要求转账", "紧急+保密施压", "面部动作不自然", "收款是陌生个人账户"], true, "换脸视频典型信号：嘴型/眨眼异常+催促保密。挂断后当面或电话找老师本人核实。"], ["AI语音模仿辅导员转账", "语音很像辅导员，说助学金补发让你扫码填验证码，声音平直没停顿、没有环境音。", ["要求验证码", "声音缺停顿情绪", "只在私聊传播", "无财务系统来源"], true, "AI语音克隆信号：机械平直+索要验证码。去学生资助中心核实。"], ["AI生成校园通知", "群聊流传“教务处通知”截图：补考登记点链接填身份证，落款模糊、官网查不到。", ["只在群聊传播", "无官网来源", "外链填身份证", "落款日期不清"], true, "真通知在官网/教务系统可查。截图通知先核来源。"], ["伪造奖学金信息", "短信：奖学金待领取点链接填银行卡逾期作废，域名不是edu.cn。", ["限时施压", "非官方域名", "索要银行卡", "短信外链"], true, "奖学金走学校财务系统公示，不用短信外链。"], ["恶意P图聊天记录", "有人发同学“承认作弊”的聊天截图，头像昵称对得上，但时间字体不一致。", ["截图可伪造", "字体时间异常", "无原始记录", "煽动转发"], true, "截图不能当证据。找当事人和原始记录核实，不转发不网暴。"], ["真实学院通知（对照）", "学院官网发布奖学金公示名单，辅导员在班群转发官网链接，名单可查、公示期明确。", ["官网可查原文", "辅导员转发链接", "公示程序完整", "不要求转账验证码"], false, "这是真通知：有官方来源、可复查、不索要敏感信息。判断真假先看来源。"]];
+let trainIdx = 0, trainScore = 0;
+function trainRender() {
+  const box = document.getElementById("trainBox");
+  if (trainIdx >= TRAIN.length) {
+    box.innerHTML = "<div class='exam-score'>" + trainScore + " / " + TRAIN.length + "</div><p style='font-size:13px;color:#4a6367;line-height:1.8'>记住六个识别信号：突然转账/验证码、紧急保密限时施压、面部动作不自然、声音缺停顿情绪、只在私聊群聊传播、无官网/教务/财务来源。命中越多，越要先核实。</p><button class='report-btn' id='trainAgain'>再练一次</button>";
+    document.getElementById("trainAgain").addEventListener("click", () => { trainIdx = 0; trainScore = 0; trainRender(); });
+    return;
+  }
+  const t = TRAIN[trainIdx];
+  box.innerHTML = "<h4>" + (trainIdx + 1) + " / " + TRAIN.length + " · " + t[0] + "</h4><p>" + t[1] + "</p><div class='signal-chips'>" +
+    t[2].map(s => "<span>" + s + "</span>").join("") +
+    "</div><div class='train-btns'><button data-v='fake'>🚨 这是伪造/诈骗</button><button data-v='real'>✅ 这是真的</button></div><div class='check-verdict hidden' id='trainFb'></div>";
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const ok = (b.dataset.v === "fake") === t[3];
+    if (ok) trainScore++;
+    box.querySelectorAll("button").forEach(x => x.disabled = true);
+    const fb = document.getElementById("trainFb");
+    fb.classList.remove("hidden");
+    fb.textContent = (ok ? "✅ 判断正确。" : "❌ 判断错了。") + t[4];
+    setTimeout(() => { trainIdx++; trainRender(); }, 1900);
+  }));
+}
+document.getElementById("trainStart").addEventListener("click", () => { trainIdx = 0; trainScore = 0; trainRender(); });
 </script>
 </body>
 </html>
