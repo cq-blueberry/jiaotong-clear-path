@@ -167,6 +167,29 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
 .sim-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .sim-choices button { border: 1px solid #2f6f6a; color: #2f6f6a; background: #fff; border-radius: 999px; padding: 8px 15px; font-size: 12px; cursor: pointer; }
 .sim-choices button:hover { background: #2f6f6a; color: #fff; }
+
+.ai-check-panel,.civility-panel,.rumor-panel,.help-panel{margin-top:22px;padding:24px}
+.ai-check-panel h2,.civility-panel h2,.rumor-panel h2,.help-panel h2{font-size:20px;margin:8px 0 6px}
+.check-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.check-tabs button{border:1px solid #c7ddda;border-radius:999px;padding:7px 16px;font-size:12px;color:#2f6f6a;background:#f0f9f6;cursor:pointer}
+.check-tabs button.active{background:#2f6f6a;color:#fff}
+.check-list{display:grid;gap:8px;max-width:680px}
+.check-list label{display:flex;gap:8px;font-size:13px;color:#4a6367;line-height:1.65;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fbfdfd}
+.check-verdict{margin-top:14px;font-size:13px;line-height:1.75;border-radius:12px;padding:13px 15px;background:#f4faf8;color:#2c4a4d;max-width:680px}
+.rumor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.rumor-card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fbfdfd}
+.rumor-card .tag{font-size:10px;color:#b65b51;border:1px solid #e2a19a;border-radius:999px;padding:2px 8px}
+.rumor-card h4{margin:9px 0 6px;font-size:14px;color:#2c4a4d}
+.rumor-card p{font-size:11.5px;color:#60767a;line-height:1.7;margin:0 0 6px}
+.rumor-card small{color:#9aa9ab;font-size:10px}
+.help-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin-top:14px}
+.help-form label{font-size:12px;color:#2f6f6a;display:grid;gap:5px}
+.help-form input,.help-form textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;font-family:inherit}
+.help-form .full{grid-column:span 2}
+.help-out{margin-top:14px;max-width:760px;background:#f4faf8;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.8;color:#2c4a4d;white-space:pre-wrap}
+.civ-q{margin-top:14px;max-width:680px}
+.civ-q h4{font-size:14px;color:#2c4a4d;margin:0 0 9px}
+@media(max-width:900px){.rumor-grid{grid-template-columns:1fr}.help-form{grid-template-columns:1fr}.help-form .full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -356,11 +379,50 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
         <div class="sim-chat" id="simChat"></div>
         <div class="sim-choices" id="simChoices"></div>
       </section>
+
+      <section class="panel ai-check-panel" id="aiCheck">
+        <span class="panel-kicker">AI 内容核验 · AI CONTENT CHECK</span>
+        <h2>这张图、这段语音、这条通知，是真的吗？</h2>
+        <p class="vc-sub" style="color:#60767a;font-size:12px;line-height:1.7">AI 换脸冒充老师、AI 语音借钱、伪造通知截图越来越多。选类型，逐项勾选你观察到的异常，系统给出核验建议。</p>
+        <div class="check-tabs" id="aiTabs"></div>
+        <div class="check-list" id="aiCheckList"></div>
+        <div class="check-verdict" id="aiVerdict">勾选上方异常项，这里会给出判断与下一步。</div>
+      </section>
+
+      <section class="panel rumor-panel" id="rumorWall">
+        <span class="panel-kicker">交大校园谣言观察站 · RUMOR WALL</span>
+        <h2>常见校园谣言，先核实再转发</h2>
+        <p class="vc-sub" style="color:#60767a;font-size:12px;line-height:1.7">以下为典型谣言类型示例（非官方通知），用于识别训练。真实信息以学校官网和学院通知为准。</p>
+        <div class="rumor-grid" id="rumorGrid"></div>
+      </section>
+
+      <section class="panel civility-panel" id="civility">
+        <span class="panel-kicker">网络文明行为自查 · CIVILITY CHECK</span>
+        <h2>你在网络上的行为，符合文明规范吗？</h2>
+        <div class="civ-q" id="civBox"></div>
+      </section>
+
+      <section class="panel help-panel" id="helpGen">
+        <span class="panel-kicker">一键生成求助材料 · HELP PACK</span>
+        <h2>把经过填进来，生成可直接发送的核实/举报材料</h2>
+        <div class="help-form">
+          <label class="full">事件经过<textarea id="hEvent" rows="2" placeholder="例：收到冒充辅导员私聊，要求扫码转保证金"></textarea></label>
+          <label>对方账号<input id="hAccount" placeholder="微信/QQ/手机号"></label>
+          <label>发生时间<input id="hTime" placeholder="例：今天 14:30"></label>
+          <label>涉及金额<input id="hMoney" placeholder="例：未转账 / 已转 500 元"></label>
+          <label>已保存证据<input id="hEvidence" placeholder="例：聊天截图、转账记录"></label>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="report-btn" id="genHelp">生成材料</button>
+          <button class="report-btn" id="copyHelp">复制材料</button>
+        </div>
+        <div class="help-out hidden" id="helpOut"></div>
+      </section>
     </main>
 
     <footer class="footer">
       <span>交大清朗同行 · 原型版本 0.1</span>
-      <span>技术说明：规则引擎（19 类校园风险特征）+ 大模型解释混合架构 · 本页分析在本地完成，不保存、不上传你输入的内容；完整版调用智谱 GLM-4.7-Flash 生成解释时仅发送待分析文本</span>
+      <span>技术说明：规则引擎（19 类校园风险特征）+ 大模型解释混合架构 · 本页分析在本地完成，不保存、不上传你输入的内容；完整版调用智谱 GLM-4.7-Flash 生成解释时仅发送待分析文本 · 本结果基于常见风险特征生成，仅辅助判断，不代表最终认定；本网站为学生网络素养教育作品，不替代学校、公安机关及平台官方结论</span>
     </footer>
   </div>
   <script>const DEMO_CASES = {
@@ -618,6 +680,81 @@ function simStart() {
   simGo("start");
 }
 simStart();
+
+const AI_CHECKS = {
+  "图片/截图": ["文字有错位、重影或字体不一致", "人物手指、耳朵、边缘不自然", "通知只出现在私聊/群聊，官网查不到", "图片模糊却要求立刻操作", "要求扫码、转账或填验证码"],
+  "语音/视频通话": ["声音机械、停顿和语气异常", "只肯语音不肯露脸，或画面卡顿跳帧", "催促转账且不让打电话核实", "要求保密、不要告诉家人老师", "收款账户是陌生个人账户"],
+  "通知/文件": ["没有发布单位落款和日期", "只发在群聊，官网/学院公众号无原文", "含外链要求填身份证银行卡", "用词催促：逾期、最后名额、马上截止", "奖状/证书编号无法在官方渠道查询"]
+};
+let aiType = "图片/截图";
+function renderAiCheck() {
+  const tabs = document.getElementById("aiTabs");
+  tabs.innerHTML = Object.keys(AI_CHECKS).map(t => '<button data-t="' + t + '" class="' + (t === aiType ? "active" : "") + '">' + t + "</button>").join("");
+  tabs.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { aiType = b.dataset.t; renderAiCheck(); }));
+  const list = document.getElementById("aiCheckList");
+  list.innerHTML = AI_CHECKS[aiType].map((c, i) => '<label><input type="checkbox" data-i="' + i + '"> ' + c + "</label>").join("");
+  list.querySelectorAll("input").forEach(cb => cb.addEventListener("change", () => {
+    const n = list.querySelectorAll("input:checked").length;
+    const v = document.getElementById("aiVerdict");
+    if (n === 0) v.textContent = "暂未勾选异常项。即使看起来正常，涉及转账、验证码时仍要通过官方渠道复核。";
+    else if (n <= 2) v.textContent = "⚠️ 命中 " + n + " 项异常：先暂停操作，通过官网、辅导员或亲友常用号码核实，不要按对方给的联系方式回拨。";
+    else v.textContent = "🚨 命中 " + n + " 项异常：高度疑似 AI 伪造/诈骗。立即停止转账与点击，截图留证，拨打 96110 咨询，并向辅导员、保卫处报告；可用国家反诈中心 App 的 AI 内容鉴定复核。";
+  }));
+  document.getElementById("aiVerdict").textContent = "勾选上方异常项，这里会给出判断与下一步。";
+}
+renderAiCheck();
+const RUMORS = [
+  ["校园补贴点击链接领取", "补贴发放走财务系统，不会用短信外链收集验证码。", "财务处/学生资助中心、辅导员"],
+  ["教务处重新登记银行卡", "教务系统不登记银行卡，财务变更走官方系统。", "教务系统、财务处"],
+  ["辅导员私聊要求转账", "真辅导员不会让学生转个人账户或交保证金。", "当面找辅导员、保卫处"],
+  ["某课程取消考试", "考试安排只以教务系统和学院通知为准。", "教务系统、学院官网"],
+  ["食堂食品安全出事", "无来源的食品安全传言易引发恐慌，先看后勤通报。", "学校后勤、官网公告"],
+  ["奖学金名额内定", "评选有公示程序，名单在学院官网公示。", "学生处、学院公示"]
+];
+document.getElementById("rumorGrid").innerHTML = RUMORS.map(r =>
+  '<div class="rumor-card"><span class="tag">谣言类型示例</span><h4>“' + r[0] + '”</h4><p><b>为什么不可信：</b>' + r[1] + '</p><p><b>官方核验：</b>' + r[2] + '</p><small>正确处理：不转发，先核实，截图留证后向辅导员反馈</small></div>').join("");
+const CIV = [
+  { q: "看到没有来源的“校园大瓜”，你会怎么做？", opts: ["先转发到班群再说", "查官网/问辅导员核实后再决定", "添油加醋评论几句"], a: 1, fb: "未经证实的信息转发即传播，核实后再决定是否分享。" },
+  { q: "同学的聊天记录能直接发到群里吗？", opts: ["能，大家看看热闹", "不能，未经同意泄露他人隐私", "打码后随便发"], a: 1, fb: "聊天记录含他人隐私，未经同意公开可能侵权。" },
+  { q: "评论区有人攻击你的同学，你要不要跟着骂？", opts: ["跟着骂，站队", "不参与人身攻击，可举报违规评论", "把对方信息挂出来"], a: 1, fb: "拒绝网暴和人肉搜索，用举报代替对骂。" },
+  { q: "发现谣言后，怎样提醒别人？", opts: ["转发谣言并附上辟谣来源", "只转发谣言截图", "私下嘲笑转发的人"], a: 0, fb: "辟谣要带官方来源，避免二次传播谣言本身。" },
+  { q: "用 AI 生成同学的搞笑图片发群里，可以吗？", opts: ["好玩就行", "未经同意使用他人肖像不合适", "只要不收费就可以"], a: 1, fb: "AI 换脸/生成他人形象需经本人同意，恶意 P 图可能侵权。" }
+];
+let civIdx = 0, civScore = 0;
+function renderCiv() {
+  const box = document.getElementById("civBox");
+  if (civIdx >= CIV.length) {
+    box.innerHTML = "<h4>自查完成：答对 " + civScore + " / " + CIV.length + "</h4><p style='font-size:13px;color:#4a6367;line-height:1.75'>" +
+      (civScore === CIV.length ? "网络文明意识满分。把这份判断力分享给同学，就是清朗同行。" : "还有提升空间：记住三件事——不转发未核实信息、不泄露他人隐私、不参与网暴。") +
+      "</p><button class='report-btn' id='civRestart'>再测一次</button>";
+    document.getElementById("civRestart").addEventListener("click", () => { civIdx = 0; civScore = 0; renderCiv(); });
+    return;
+  }
+  const item = CIV[civIdx];
+  box.innerHTML = "<h4>" + (civIdx + 1) + " / " + CIV.length + " · " + item.q + "</h4><div class='sim-choices'>" +
+    item.opts.map((o, i) => '<button data-i="' + i + '">' + o + "</button>").join("") + "</div><div class='check-verdict hidden' id='civFb'></div>";
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const ok = Number(b.dataset.i) === item.a;
+    if (ok) civScore++;
+    const fb = document.getElementById("civFb");
+    fb.classList.remove("hidden");
+    fb.textContent = (ok ? "✅ 答对了。" : "❌ 再想想。") + item.fb;
+    box.querySelectorAll("button").forEach(x => x.disabled = true);
+    setTimeout(() => { civIdx++; renderCiv(); }, 1600);
+  }));
+}
+renderCiv();
+document.getElementById("genHelp").addEventListener("click", () => {
+  const g = id => document.getElementById(id).value.trim() || "（未填写）";
+  const out = document.getElementById("helpOut");
+  out.classList.remove("hidden");
+  out.textContent = "【校园网络风险求助/举报材料】\n事件概述：" + g("hEvent") + "\n对方账号：" + g("hAccount") + "\n发生时间：" + g("hTime") + "\n涉及金额：" + g("hMoney") + "\n已保存证据：" + g("hEvidence") + "\n建议处理方式：停止转账与点击链接，保留原始记录；向辅导员/保卫处报告，涉诈拨打 96110 咨询、12381 举报，已转账立即拨打 110 并联系银行止付。\n说明：由《交大清朗同行》辅助整理，最终以学校与公安机关核验为准。";
+});
+document.getElementById("copyHelp").addEventListener("click", function() {
+  const t = document.getElementById("helpOut").textContent;
+  if (t && navigator.clipboard) navigator.clipboard.writeText(t);
+  this.textContent = "已复制 ✓";
+});
 </script>
 </body>
 </html>
