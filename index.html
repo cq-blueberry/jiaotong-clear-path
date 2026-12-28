@@ -190,6 +190,20 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
 .civ-q{margin-top:14px;max-width:680px}
 .civ-q h4{font-size:14px;color:#2c4a4d;margin:0 0 9px}
 @media(max-width:900px){.rumor-grid{grid-template-columns:1fr}.help-form{grid-template-columns:1fr}.help-form .full{grid-column:auto}}
+
+.exam-panel{margin-top:22px;padding:24px}
+.exam-panel h2{font-size:20px;margin:8px 0 6px}
+.exam-meta{color:#60767a;font-size:12px;margin-bottom:12px}
+.exam-progress{height:8px;background:#e8f1f0;border-radius:99px;overflow:hidden;max-width:680px;margin-bottom:14px}
+.exam-progress i{display:block;height:100%;background:#2f6f6a;width:0;transition:width .3s}
+.exam-q{max-width:680px}
+.exam-q h4{font-size:15px;color:#2c4a4d;line-height:1.65;margin:0 0 12px}
+.exam-opts{display:grid;gap:8px}
+.exam-opts button{text-align:left;border:1px solid var(--line);border-radius:12px;background:#fbfdfd;padding:11px 14px;font-size:13px;color:#4a6367;cursor:pointer}
+.exam-opts button:hover{border-color:#82bdb8;background:#f0f9f6}
+.exam-opts button.correct{border-color:#6ec0a7;background:#e9f8f0;color:#287857}
+.exam-opts button.wrong{border-color:#e2a19a;background:#fff0ed;color:#b65b51}
+.exam-score{font-size:44px;font-weight:900;color:#2f6f6a;font-family:"DM Sans",sans-serif}
 </style>
 </head>
 <body>
@@ -417,6 +431,16 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
           <button class="report-btn" id="copyHelp">复制材料</button>
         </div>
         <div class="help-out hidden" id="helpOut"></div>
+      </section>
+
+      <section class="panel exam-panel" id="examPanel">
+        <span class="panel-kicker">反诈能力测验 · ANTI-FRAUD EXAM</span>
+        <h2>随机抽 10 题，测测你的反诈能力</h2>
+        <p class="exam-meta">题库共 40 题，覆盖补贴、冒充、刷单、AI 伪造、谣言、网络文明等类型。每次随机抽 10 题，每题 10 分，答完给出分数和薄弱类型。</p>
+        <div class="exam-progress"><i id="examBar"></i></div>
+        <div class="exam-q" id="examBox">
+          <button class="report-btn" id="examStart" style="font-size:14px;padding:10px 22px">开始测验（随机 10 题）</button>
+        </div>
       </section>
     </main>
 
@@ -755,6 +779,42 @@ document.getElementById("copyHelp").addEventListener("click", function() {
   if (t && navigator.clipboard) navigator.clipboard.writeText(t);
   this.textContent = "已复制 ✓";
 });
+
+const EXAM_BANK = [["补贴退费", "收到短信：校园补贴待领取，点链接填身份证和验证码。你会？", ["点开填了再说", "不点链接，去财务处/辅导员处核实", "转发同学一起领"], 1, "补贴走财务系统，短信外链+验证码是典型诈骗。"], ["补贴退费", "财务处退费要求提供银行卡密码核验，正确吗？", ["正确，配合核验", "不对，官方不会索要密码", "小额可以给"], 1, "任何官方都不会索要银行卡密码和验证码。"], ["冒充身份", "自称辅导员私聊让你转班费到个人账户，你会？", ["马上转", "当面或电话找辅导员本人核实", "先转一半"], 1, "真辅导员不会让学生转个人账户。"], ["冒充身份", "自称警察说你涉案，要转账到安全账户保密，你会？", ["配合转账", "挂断，拨打110核实", "先转小额试试"], 1, "公检法没有安全账户，更不会电话办案转账。"], ["刷单兼职", "刷单返佣先垫付500，佣金日结，你会？", ["先垫付试试", "拒绝，刷单本身违法且必亏", "拉同学一起做"], 1, "刷单返佣是诈骗+违法，垫付必亏。"], ["刷单兼职", "高薪兼职零门槛日赚300，先交押金，你会？", ["交押金抢名额", "拒绝，正规兼职不收押金", "借钱交"], 1, "先收费的兼职基本是诈骗。"], ["内推实习", "付费内推保过面试，先交2000保证金，你会？", ["交钱锁定", "通过学校就业网核实岗位", "加微信私聊交"], 1, "正规招聘不收费，保过是诱饵。"], ["内推实习", "实习要交押金3000入职退还，靠谱吗？", ["靠谱", "不靠谱，先收费需警惕", "看金额大小"], 1, "入职前收费是高风险信号。"], ["退改签理赔", "航班取消短信让你点链接填银行卡领理赔，你会？", ["点链接领", "去航司官方App/客服核实", "填了等退款"], 1, "退改签只走官方渠道。"], ["退改签理赔", "快递客服加微信开屏幕共享办退款，你会？", ["开启共享", "挂断，走官方客服热线", "先共享看"], 1, "屏幕共享能直接操控你的账户。"], ["AI伪造", "视频里妈妈催你转账又不让打电话，你会？", ["马上转", "挂断回拨妈妈常用号码", "先转一半"], 1, "AI换脸常用催促+保密阻断核实。"], ["AI伪造", "语音像儿子说出事急需用钱，你先做什么？", ["转账", "拨打儿子本人电话核实", "问对方账号"], 1, "AI语音可克隆，先回拨本人。"], ["AI伪造", "通知截图只在群聊流传，官网查不到，你会？", ["转发提醒", "不转发，向辅导员核实", "按通知操作"], 1, "无官方来源的通知先核实。"], ["二手交易", "二手手机先付定金锁货，脱离平台交易，你会？", ["付定金", "平台担保或当面验货", "先付一半"], 1, "脱离平台失去担保。"], ["二手交易", "游戏账号先转账后发号，你会？", ["转账", "走平台担保交易", "加QQ私下转"], 1, "先钱后货私下交易风险最高。"], ["租房", "校外租房没看房先交定金，你会？", ["先交锁定", "实地看房核对房产证合同", "交一半"], 1, "没看房先交钱是租房诈骗套路。"], ["贷款征信", "校园贷免息放款先交手续费，你会？", ["办理", "拒绝，校园贷高风险", "借小额试"], 1, "先交手续费的贷款是诈骗。"], ["贷款征信", "自称客服说注销校园贷账户否则影响征信，要你转账，你会？", ["配合注销", "挂断拨打96110咨询", "按指导操作"], 1, "注销贷款类是经典诈骗话术。"], ["账号安全", "验证码能不能告诉自称客服的人？", ["能", "不能，验证码等于密码", "看情况"], 1, "验证码绝不外泄。"], ["账号安全", "账号冻结短信点链接验证身份证银行卡，你会？", ["点链接验证", "去官方App处理", "填信息解冻"], 1, "冻结类短信多为钓鱼。"], ["中奖活动", "恭喜中奖点链接填身份证领奖逾期作废，你会？", ["填了领奖", "不点，天上不掉馅饼", "转发抽奖"], 1, "中奖+外链+个人信息=诈骗。"], ["培训考证", "考证退费点链接填银行卡验证码，你会？", ["填了退费", "通过官方报名系统核实", "加客服退"], 1, "退费不走外链验证码。"], ["培训考证", "培训限时优惠今天交费立减扫码付款，你会？", ["扫码抢优惠", "核实机构资质和官方渠道", "先交定金"], 1, "限时催促是施压话术。"], ["谣言传播", "听说学校取消奖学金，你会？", ["赶紧转发班群", "查官网问辅导员核实", "评论区讨论"], 1, "无来源信息先核实不转发。"], ["谣言传播", "食堂食品安全传言无出处，你会？", ["转发提醒同学", "看后勤官方通报", "拍照发帖"], 1, "食品安全传言需官方通报。"], ["网络文明", "同学聊天记录能发群里吗？", ["能", "未经同意不能", "打码随便发"], 1, "泄露他人隐私可能侵权。"], ["网络文明", "评论区攻击同学，你会？", ["跟着骂", "不参与人身攻击，可举报", "挂出对方信息"], 1, "拒绝网暴和人肉。"], ["网络文明", "AI生成同学搞笑图发群，可以吗？", ["好玩就行", "未经同意不合适", "不收费就行"], 1, "肖像使用需本人同意。"], ["证据求助", "发现可疑短信，第一步？", ["删除", "截图保存原文账号时间", "回复质问"], 1, "先留证再核实举报。"], ["证据求助", "已被骗转账，第一时间？", ["等对方退", "打110并联系银行止付", "删聊天记录"], 1, "抢时间止付报警。"], ["证据求助", "96110来电应该？", ["不接", "接听，是反诈劝阻专线", "挂断拉黑"], 1, "96110是预警劝阻电话。"], ["证据求助", "涉诈短信举报号码是？", ["12381", "10086", "12315"], 0, "12381是涉诈短信电话举报。"], ["冒充身份", "学长卖考研资料先转账加微信，你会？", ["转账", "核实身份走平台/当面", "先付一半"], 1, "冒充学长学姐常见。"], ["补贴退费", "助学金补发扫码填银行卡验证码，你会？", ["扫码填", "去学生资助中心核实", "转发同学"], 1, "助学金不走扫码验证码。"], ["刷单兼职", "点赞赚钱任务群垫付返佣，你会？", ["进群做", "拒绝并举报", "小额试"], 1, "点赞返佣是刷单变种。"], ["AI伪造", "奖状截图编号查不到官方渠道，说明？", ["是真的", "高度可疑，需核验", "P得好"], 1, "证书编号应可官方查询。"], ["账号安全", "陌生链接域名不是edu.cn/gov.cn却自称学校，你会？", ["相信", "非官方域名高度可疑", "点开看看"], 1, "先看域名再操作。"], ["内推实习", "虚假招聘要交培训费上岗，你会？", ["交费上岗", "核实企业与就业网信息", "借钱交"], 1, "收费培训上岗需警惕。"], ["退改签理赔", "演唱会票退改签私下转账，你会？", ["转账", "走官方票务平台", "加微信办"], 1, "票务退改走官方平台。"], ["网络文明", "发现谣言怎样提醒别人？", ["只转谣言截图", "附官方辟谣来源再提醒", "嘲笑转发者"], 1, "辟谣带来源防二次传播。"]];
+let examQs = [], examIdx = 0, examScore = 0, examWrong = {};
+function examStart() {
+  examQs = EXAM_BANK.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+  examIdx = 0; examScore = 0; examWrong = {};
+  examRender();
+}
+function examRender() {
+  const box = document.getElementById("examBox");
+  document.getElementById("examBar").style.width = (examIdx / 10 * 100) + "%";
+  if (examIdx >= examQs.length) {
+    const weak = Object.keys(examWrong);
+    const grade = examScore >= 90 ? "反诈高手：判断稳、核验意识强。" : examScore >= 70 ? "基本过关：再补齐薄弱类型就更稳。" : examScore >= 50 ? "需要加强：建议复习核验中心对应场景。" : "风险较高：先看一遍案例库和情景模拟再来测。";
+    box.innerHTML = "<div class='exam-score'>" + examScore + " 分</div><p style='font-size:13px;color:#4a6367;line-height:1.8'>" + grade +
+      (weak.length ? "<br>薄弱类型：" + weak.join("、") + "。建议到上方核验中心点对应场景复习。" : "<br>全部答对，没有薄弱类型。") +
+      "</p><button class='report-btn' id='examAgain'>再抽 10 题</button>";
+    document.getElementById("examAgain").addEventListener("click", examStart);
+    return;
+  }
+  const q = examQs[examIdx];
+  box.innerHTML = "<h4>第 " + (examIdx + 1) + " / 10 题 · 【" + q[0] + "】" + q[1] + "</h4><div class='exam-opts'>" +
+    q[2].map((o, i) => '<button data-i="' + i + '">' + "ABC"[i] + ". " + o + "</button>").join("") +
+    "</div><div class='check-verdict hidden' id='examFb'></div>";
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const ok = Number(b.dataset.i) === q[3];
+    if (ok) examScore += 10; else examWrong[q[0]] = (examWrong[q[0]] || 0) + 1;
+    box.querySelectorAll("button").forEach(x => { x.disabled = true; if (Number(x.dataset.i) === q[3]) x.classList.add("correct"); });
+    if (!ok) b.classList.add("wrong");
+    const fb = document.getElementById("examFb");
+    fb.classList.remove("hidden");
+    fb.textContent = (ok ? "✅ 答对了。" : "❌ 答错了。") + q[4];
+    setTimeout(() => { examIdx++; examRender(); }, 1500);
+  }));
+}
+document.getElementById("examStart").addEventListener("click", examStart);
 </script>
 </body>
 </html>
