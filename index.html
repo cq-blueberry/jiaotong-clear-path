@@ -119,6 +119,35 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
 .footer { max-width: 1200px; margin: 0 auto; padding: 0 28px 24px; display: flex; justify-content: space-between; gap: 20px; color: #98a8aa; font-size: 10px; }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-art { min-height: 240px; order: -1; } .dashboard { grid-template-columns: 1fr; } .side-column { grid-template-columns: 1fr 1fr; align-items: start; } .quiz-panel { grid-column: span 2; } }
 @media (max-width: 600px) { .topbar { padding: 17px 16px; } .topbar-meta { display: none; } main { padding: 18px 16px 40px; } .hero { min-height: 0; } .hero h1 { font-size: 39px; } .hero-art { min-height: 205px; } .orbit-one { width: 230px; height: 145px; } .orbit-two { width: 300px; height: 190px; } .signal-core { width: 126px; height: 126px; font-size: 48px; } .signal-card-one { left: 0; top: 15px; } .signal-card-two { right: 0; bottom: 15px; } .result-grid { grid-template-columns: 1fr; } .side-column { grid-template-columns: 1fr; } .quiz-panel { grid-column: auto; } .footer { padding: 0 16px 18px; display: block; line-height: 1.8; } }
+
+.verify-center { margin-top: 22px; padding: 24px; }
+.verify-center h2 { font-size: 20px; margin: 8px 0 6px; }
+.verify-center .vc-sub { color: #60767a; font-size: 12px; line-height: 1.7; margin: 0 0 16px; }
+.emergency-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+.emergency-card { border-radius: 14px; padding: 14px; background: linear-gradient(135deg, #fdf3f2, #fdecea); border: 1px solid #f0d4d0; }
+.emergency-card b { font-size: 22px; color: #b65b51; display: block; font-family: "DM Sans", sans-serif; }
+.emergency-card span { font-size: 11px; color: #8a6a66; line-height: 1.6; display: block; margin-top: 3px; }
+.vc-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 18px; }
+.vc-col h3 { font-size: 13px; color: #2f6f6a; margin: 0 0 10px; }
+.entry-card { border: 1px solid var(--line); border-radius: 12px; background: #fbfdfd; padding: 12px 14px; margin-bottom: 8px; }
+.entry-card strong { font-size: 13px; color: #2c4a4d; display: flex; justify-content: space-between; }
+.entry-card strong a { color: #2f6f6a; text-decoration: none; font-size: 12px; }
+.entry-card p { font-size: 11px; color: #60767a; line-height: 1.65; margin: 5px 0 0; }
+.scene-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.scene-chips button { border: 1px solid #c7ddda; border-radius: 999px; padding: 6px 13px; font-size: 12px; color: #2f6f6a; background: #f0f9f6; cursor: pointer; }
+.scene-chips button.active { background: #2f6f6a; color: #fff; border-color: #2f6f6a; }
+.scene-detail { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fcfefe; }
+.scene-detail h4 { margin: 0 0 4px; font-size: 15px; color: #2c4a4d; }
+.scene-detail .redline { color: #b65b51; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+.scene-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.scene-cols h5 { margin: 0 0 7px; font-size: 12px; color: #2f6f6a; }
+.scene-cols ul { margin: 0; padding-left: 16px; font-size: 11.5px; color: #60767a; line-height: 1.8; }
+.evidence-list label { display: flex; gap: 7px; font-size: 11.5px; color: #60767a; line-height: 1.7; cursor: pointer; }
+.script-box { margin-top: 14px; border-top: 1px dashed #c7ddda; padding-top: 12px; }
+.script-box p { font-size: 12px; color: #4a6367; line-height: 1.75; background: #f4faf8; border-radius: 10px; padding: 10px 12px; margin: 0 0 8px; }
+.script-box button { border: 1px solid #2f6f6a; color: #2f6f6a; background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
+.script-box button:hover { background: #2f6f6a; color: #fff; }
+@media (max-width: 900px) { .emergency-bar { grid-template-columns: 1fr 1fr; } .vc-grid { grid-template-columns: 1fr; } .scene-cols { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -266,38 +295,33 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
             </div>
             <div class="quiz-feedback hidden" id="quizFeedback"></div>
           </div>
-          <div class="panel verify-panel">
-            <span class="panel-kicker">校园核验入口</span>
-            <h2>判断完风险，下一步去哪里核实</h2>
-            <div class="verify-group"><strong>校内官方渠道</strong>
-              <div class="verify-list">
-                <div class="verify-item"><span>学校官网与各部门通知</span><a href="https://www.cqjtu.edu.cn" target="_blank" rel="noopener">cqjtu.edu.cn</a></div>
-                <div class="verify-item"><span>教务系统：考试、选课、成绩以系统页面为准</span><b>本人账号登录</b></div>
-                <div class="verify-item"><span>财务系统：补贴、退费只认财务处通知</span><b>不点短信链接</b></div>
-                <div class="verify-item"><span>保卫处 / 辅导员：当面或电话核实身份类要求</span><b>不转个人账户</b></div>
-              </div>
-            </div>
-            <div class="verify-group"><strong>全国官方反诈渠道</strong>
-              <div class="verify-list">
-                <div class="verify-item"><span>国家反诈中心 App：举报与预警</span><b>应用商店下载</b></div>
-                <div class="verify-item"><span>反诈劝阻专线</span><b>96110</b></div>
-                <div class="verify-item"><span>涉诈短信 / 电话举报</span><b>12381</b></div>
-                <div class="verify-item"><span>已被骗或正在转账</span><b>立即打 110</b></div>
-              </div>
-            </div>
-            <div class="verify-group"><strong>留证与求助顺序</strong>
-              <div class="verify-list">
-                <div class="verify-item"><span>截图保存原文、链接、账号、时间，不删聊天记录</span><b>先留证</b></div>
-                <div class="verify-item"><span>联系辅导员或保卫处说明情况</span><b>再求助</b></div>
-                <div class="verify-item"><span>涉钱立即联系银行止付并报警</span><b>抢时间</b></div>
-              </div>
-            </div>
-            <div class="verify-group"><strong>校园常见诈骗案例库</strong>
-              <div class="case-tags"><span>补贴退费</span><span>刷单返佣</span><span>冒充辅导员</span><span>付费内推</span><span>航班退改签</span><span>快递理赔</span><span>奖学金传言</span><span>二手交易</span></div>
-            </div>
-          </div>
-
         </aside>
+      </section>
+
+      <section class="panel verify-center" id="verifyCenter">
+        <span class="panel-kicker">校园核验入口 · VERIFY CENTER</span>
+        <h2>判断完风险，下一步去哪里核实</h2>
+        <p class="vc-sub">风险分数只是第一步。选你遇到的场景，这里直接告诉你：去哪个官方入口核验、留哪些证据、向谁求助、话怎么说。</p>
+        <div class="emergency-bar">
+          <div class="emergency-card"><b>96110</b><span>反诈劝阻专线<br>接到这个号码的电话务必接听</span></div>
+          <div class="emergency-card"><b>12381</b><span>涉诈短信 / 电话举报<br>转发可疑短信即可举报</span></div>
+          <div class="emergency-card"><b>110</b><span>已被骗或正在转账<br>立即报警并联系银行止付</span></div>
+          <div class="emergency-card"><b>反诈中心 App</b><span>国家反诈中心官方 App<br>应用商店搜索下载，开启预警</span></div>
+        </div>
+        <div class="vc-grid">
+          <div class="vc-col">
+            <h3>校内官方入口（只认这四处）</h3>
+            <div class="entry-card"><strong>学校官网与部门通知 <a href="https://www.cqjtu.edu.cn" target="_blank" rel="noopener">cqjtu.edu.cn ↗</a></strong><p>补贴、奖学金、活动通知先在官网和学院页面查原文。短信、群聊里的链接一律不点，手动输入官网地址。</p></div>
+            <div class="entry-card"><strong>教务系统</strong><p>考试安排、选课、成绩、学籍变动只以教务系统本人账号页面为准。任何“教务处”私聊让你点链接改信息的，都是假的。</p></div>
+            <div class="entry-card"><strong>财务系统 / 财务处</strong><p>退费、补贴、奖学金发放走财务系统和银行卡，不需要验证码、不需要先交钱。要求提供银行卡密码或验证码的直接拉黑。</p></div>
+            <div class="entry-card"><strong>保卫处 / 辅导员</strong><p>涉及身份核实、转账、保证金的要求，当面找辅导员或打保卫处电话核实。真辅导员不会让你转个人账户。</p></div>
+          </div>
+          <div class="vc-col">
+            <h3>校园案例库：选场景，生成核验路径</h3>
+            <div class="scene-chips" id="sceneChips"></div>
+            <div class="scene-detail" id="sceneDetail"></div>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -453,6 +477,35 @@ $("#copyResult").addEventListener("click", async function() {
 });
 initQuiz();
 updateCount();
+
+const SCENES = {
+  "补贴退费": { redline: "红线：要验证码 / 身份证号 / 先交手续费，一律是诈骗。", verify: ["学校官网查补贴通知原文", "财务系统看本人发放记录", "辅导员确认发放批次"], evidence: ["短信原文截图（含发送号码）", "链接地址（不要点开）", "对方账号与时间"], script: "老师您好，我收到一条说校园补贴待领取的短信，要我点链接填身份证和验证码。我没点，想跟您确认学校最近有没有这项补贴。" },
+  "刷单返佣": { redline: "红线：先垫付、做任务返佣、拉人头，全部违法且必亏。", verify: ["国家反诈中心 App 查同类案例", "96110 咨询", "辅导员报备"], evidence: ["群聊 / 私聊记录截图", "转账记录与对方账户", "任务平台链接"], script: "老师，我被拉进一个刷单返佣群，让我先垫付做任务。我还没转钱，想报备一下，也提醒同学别进。" },
+  "冒充辅导员": { redline: "红线：转个人账户、扫码付款、保密不许问，立刻停。", verify: ["当面找辅导员本人确认", "打辅导员常用电话回拨", "保卫处核实"], evidence: ["冒充账号主页截图", "聊天记录全程", "收款二维码 / 账户"], script: "老师，有人冒充您让我扫码转到个人账户，我没转。账号截图我留好了，发您看看要不要在班群提醒。" },
+  "付费内推": { redline: "红线：保过、保证金、加微信私聊交钱，内推不收费。", verify: ["学校就业指导中心查合作企业", "企业官网招聘页核对岗位", "学长学姐当面确认身份"], evidence: ["收费话术截图", "对方微信 / QQ 号", "转账要求记录"], script: "老师，有人以学长内推实习名义要我交 2000 保证金保过面试。我没交，想确认学校就业渠道有没有这种收费内推。" },
+  "航班退改签": { redline: "红线：理赔链接填银行卡 + 验证码，航司不会这样办。", verify: ["航司官方 App / 官网查航班状态", "购票平台订单页", "航司客服电话"], evidence: ["短信原文与发送号码", "链接地址", "订单号（打码后）"], script: "您好，我收到航班取消办退改签的短信，要点链接填银行卡领理赔。我没点，想通过官方客服确认航班状态。" },
+  "快递理赔": { redline: "红线：加 QQ / 微信私下理赔、开屏幕共享，立即挂断。", verify: ["快递公司官方 App 查物流", "官方客服热线", "驿站当面问"], evidence: ["来电号码截图", "聊天记录", "包裹单号"], script: "您好，有人自称快递客服说包裹丢失要加微信理赔，还让我开屏幕共享。我挂了，想通过官方渠道确认包裹情况。" },
+  "奖学金传言": { redline: "红线：无来源 + 催转发，先核实再传播，不做传谣者。", verify: ["学校官网 / 学生处通知", "辅导员确认", "学院公众号原文"], evidence: ["传言原文截图", "最初发布账号", "转发链条"], script: "老师，班群在传学校要取消奖学金，没有出处。我没转发，想跟您确认有没有这回事。" },
+  "二手交易": { redline: "红线：脱离平台私下转账、先付定金锁货，风险自担。", verify: ["平台内完成交易与担保", "当面验货再付款", "卖家主页与历史评价"], evidence: ["商品页与聊天记录", "对方账号信息", "付款凭证"], script: "同学，交易我们走平台担保或者当面验货付款，私下先转定金我没法接受，理解一下。" }
+};
+let currentScene = "补贴退费";
+function renderScenes() {
+  const chips = document.getElementById("sceneChips");
+  chips.innerHTML = Object.keys(SCENES).map(n => '<button data-scene="' + n + '" class="' + (n === currentScene ? "active" : "") + '">' + n + '</button>').join("");
+  chips.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { currentScene = b.dataset.scene; renderScenes(); }));
+  const s = SCENES[currentScene];
+  document.getElementById("sceneDetail").innerHTML =
+    "<h4>" + currentScene + "</h4><div class='redline'>" + s.redline + "</div>" +
+    "<div class='scene-cols'><div><h5>去哪里核验</h5><ul>" + s.verify.map(v => "<li>" + v + "</li>").join("") + "</ul></div>" +
+    "<div><h5>留证清单（逐项打勾）</h5><div class='evidence-list'>" + s.evidence.map(e => "<label><input type='checkbox'> " + e + "</label>").join("") + "</div></div></div>" +
+    "<div class='script-box'><h5 style='margin:0 0 7px;font-size:12px;color:#2f6f6a'>求助话术（照着说就行）</h5><p id='scriptText'>" + s.script + "</p><button id='copyScript'>复制话术</button></div>";
+  document.getElementById("copyScript").addEventListener("click", function() {
+    const t = document.getElementById("scriptText").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+    this.textContent = "已复制 ✓";
+  });
+}
+renderScenes();
 </script>
 </body>
 </html>
