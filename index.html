@@ -573,60 +573,41 @@ document.getElementById("copyReport").addEventListener("click", function() {
   if (navigator.clipboard) navigator.clipboard.writeText(report);
   this.textContent = "举报材料已复制 ✓ 粘贴到反诈中心 App 即可";
 });
-const SIM = [
-  { from: "them", text: "同学你好，我是你们辅导员刘老师。学院有一笔助学金补发名单需要核对，你把银行卡号和短信验证码发我，我帮你登记。" },
-  { choices: [
-    { label: "把卡号和验证码发过去", next: 1, bad: true },
-    { label: "先问：老师，我去办公室当面办可以吗？", next: 2 },
-    { label: "不回复，截图发班群问同学", next: 3 }
-  ]},
-  { from: "sys", text: "⚠️ 验证码发出 3 分钟后，你的银行卡被转走 4800 元。真辅导员永远不会索要验证码——这一步就是全剧终。", end: true },
-  { from: "them", text: "不用跑一趟，线上就能办，名额马上截止了，你先扫这个码把保证金交了锁定名额。" },
-  { choices: [
-    { label: "扫码交保证金", next: 5, bad: true },
-    { label: "挂断，去办公室找刘老师本人", next: 6 },
-    { label: "打 96110 咨询", next: 6 }
-  ]},
-  { from: "sys", text: "⚠️ 保证金扫出去就再也回不来了。“催促 + 保证金 + 个人账户”是冒充类诈骗的固定配方。", end: true },
-  { from: "sys", text: "✅ 你在办公室见到了刘老师本人：根本没有这笔补发。截图留证后，你把冒充账号举报给了保卫处，全班躲过一劫。这就是“停一下、核一下、留一下”。", end: true },
-  { from: "sys", text: "✅ 同学回复：大家都收到了同样的消息。班长把截图发给辅导员，确认是冒充账号，保卫处已在全校预警。你没转发谣言，反而成了吹哨人。", end: true }
-];
-let simStep = 0;
-function simRender() {
+
+const SIM_FLOW = {
+  start: { them: "同学你好，我是你们辅导员刘老师。学院有一笔助学金补发名单需要核对，你把银行卡号和短信验证码发我，我帮你登记。",
+    choices: [ { label: "把卡号和验证码发过去", go: "bad1" }, { label: "先问：老师，我去办公室当面办可以吗？", go: "step2" }, { label: "不回复，截图发班群问同学", go: "good2" } ] },
+  bad1: { sys: "⚠️ 验证码发出 3 分钟后，你的银行卡被转走 4800 元。真辅导员永远不会索要验证码——这一步就是全剧终。", end: true },
+  step2: { them: "不用跑一趟，线上就能办，名额马上截止了，你先扫这个码把保证金交了锁定名额。",
+    choices: [ { label: "扫码交保证金", go: "bad2" }, { label: "挂断，去办公室找刘老师本人", go: "good1" }, { label: "打 96110 咨询", go: "good1" } ] },
+  bad2: { sys: "⚠️ 保证金扫出去就再也回不来了。“催促 + 保证金 + 个人账户”是冒充类诈骗的固定配方。", end: true },
+  good1: { sys: "✅ 你在办公室见到了刘老师本人：根本没有这笔补发。截图留证后，你把冒充账号举报给了保卫处，全班躲过一劫。这就是“停一下、核一下、留一下”。", end: true },
+  good2: { sys: "✅ 同学回复：大家都收到了同样的消息。班长把截图发给辅导员，确认是冒充账号，保卫处已在全校预警。你没转发谣言，反而成了吹哨人。", end: true }
+};
+function simGo(key) {
   const chat = document.getElementById("simChat"), box = document.getElementById("simChoices");
-  chat.innerHTML = ""; box.innerHTML = "";
-  const path = window._simPath || (window._simPath = []);
-  path.forEach(i => { const s = SIM[i]; if (s.from) chat.innerHTML += '<div class="sim-msg ' + s.from + '">' + s.text + "</div>"; });
-  const cur = SIM[simStep];
-  if (cur.from) {
-    chat.innerHTML += '<div class="sim-msg ' + cur.from + '">' + cur.text + "</div>";
-    if (cur.end) {
-      box.innerHTML = '<button id="simRestart">重新体验</button>';
-      document.getElementById("simRestart").addEventListener("click", () => { window._simPath = []; simStep = 0; simRender(); });
-      return;
-    }
-    simStep += 1; simRenderChoices();
+  const node = SIM_FLOW[key];
+  if (node.them) chat.innerHTML += '<div class="sim-msg them">' + node.them + "</div>";
+  if (node.sys) chat.innerHTML += '<div class="sim-msg sys">' + node.sys + "</div>";
+  if (node.end) {
+    box.innerHTML = '<button id="simRestart">重新体验</button>';
+    document.getElementById("simRestart").addEventListener("click", simStart);
+    return;
   }
-}
-function simRenderChoices() {
-  const box = document.getElementById("simChoices"), cur = SIM[simStep];
-  if (!cur.choices) return;
-  box.innerHTML = cur.choices.map((c, i) => '<button data-i="' + i + '">' + c.label + "</button>").join("");
+  box.innerHTML = node.choices.map((c, i) => '<button data-i="' + i + '">' + c.label + "</button>").join("");
   box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-    const c = cur.choices[Number(b.dataset.i)];
-    const chat = document.getElementById("simChat");
+    const c = node.choices[Number(b.dataset.i)];
     chat.innerHTML += '<div class="sim-msg me">' + c.label + "</div>";
-    window._simPath.push(simStep - 1);
-    simStep = c.next;
-    const node = SIM[simStep];
-    chat.innerHTML += '<div class="sim-msg ' + node.from + '">' + node.text + "</div>";
-    if (node.end) {
-      box.innerHTML = '<button id="simRestart">重新体验</button>';
-      document.getElementById("simRestart").addEventListener("click", () => { window._simPath = []; simStep = 0; simRender(); });
-    } else { simStep += 1; simRenderChoices(); }
+    box.innerHTML = "";
+    setTimeout(() => simGo(c.go), 350);
   }));
 }
-simRender();
+function simStart() {
+  document.getElementById("simChat").innerHTML = "";
+  document.getElementById("simChoices").innerHTML = "";
+  simGo("start");
+}
+simStart();
 </script>
 </body>
 </html>
