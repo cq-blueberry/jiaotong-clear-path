@@ -148,6 +148,25 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
 .script-box button { border: 1px solid #2f6f6a; color: #2f6f6a; background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
 .script-box button:hover { background: #2f6f6a; color: #fff; }
 @media (max-width: 900px) { .emergency-bar { grid-template-columns: 1fr 1fr; } .vc-grid { grid-template-columns: 1fr; } .scene-cols { grid-template-columns: 1fr; } }
+
+.entity-box { margin-top: 14px; border: 1px solid #e0efec; border-radius: 14px; padding: 13px 14px; background: #fbfdfd; }
+.entity-box h3 { font-size: 13px; margin: 0 0 9px; }
+.entity-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.entity-tag { font-size: 11px; border-radius: 999px; padding: 4px 10px; border: 1px solid #c7ddda; color: #2f6f6a; background: #f0f9f6; word-break: break-all; }
+.entity-tag.danger { border-color: #e2a19a; color: #b65b51; background: #fff0ed; }
+.entity-tag.safe { border-color: #6ec0a7; color: #287857; background: #e9f8f0; }
+.report-btn { margin-top: 12px; border: 1px solid #2f6f6a; color: #2f6f6a; background: #fff; border-radius: 999px; padding: 7px 16px; font-size: 12px; cursor: pointer; }
+.report-btn:hover { background: #2f6f6a; color: #fff; }
+.sim-panel { margin-top: 22px; padding: 24px; }
+.sim-panel h2 { font-size: 20px; margin: 8px 0 6px; }
+.sim-chat { max-width: 640px; margin-top: 14px; display: grid; gap: 9px; }
+.sim-msg { border-radius: 14px; padding: 11px 14px; font-size: 13px; line-height: 1.7; max-width: 85%; }
+.sim-msg.them { background: #f1f5f5; color: #3c5457; justify-self: start; border-bottom-left-radius: 4px; }
+.sim-msg.me { background: #2f6f6a; color: #fff; justify-self: end; border-bottom-right-radius: 4px; }
+.sim-msg.sys { background: #fdf6ec; color: #8a6d3b; justify-self: center; font-size: 12px; text-align: center; }
+.sim-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sim-choices button { border: 1px solid #2f6f6a; color: #2f6f6a; background: #fff; border-radius: 999px; padding: 8px 15px; font-size: 12px; cursor: pointer; }
+.sim-choices button:hover { background: #2f6f6a; color: #fff; }
 </style>
 </head>
 <body>
@@ -252,6 +271,12 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
                 <div class="evidence-head"><span class="evidence-icon">⌁</span><div><strong>证据卡</strong><span>方便你向同学解释这条判断从哪里来</span></div></div>
                 <p id="evidenceText"></p>
               </div>
+              <div class="entity-box hidden" id="entityBox">
+                <h3>链接 / 账号风险速查</h3>
+                <div class="entity-row" id="entityRow"></div>
+                <button class="report-btn" id="copyReport">一键生成举报材料（复制）</button>
+              </div>
+
               <div class="result-footer">
                 <span>生成时间 <strong id="resultTime">--</strong></span>
                 <button class="text-button" id="copyResult">复制行动建议</button>
@@ -322,6 +347,14 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
             <div class="scene-detail" id="sceneDetail"></div>
           </div>
         </div>
+      </section>
+
+      <section class="panel sim-panel" id="simPanel">
+        <span class="panel-kicker">情景模拟 · SIMULATION</span>
+        <h2>亲身体验一次“冒充辅导员”</h2>
+        <p class="vc-sub" style="color:#60767a;font-size:12px;line-height:1.7">对方一步步催你转账，你的每个选择都会改变结局。选错了没关系，这里错一次，现实里就少错一次。</p>
+        <div class="sim-chat" id="simChat"></div>
+        <div class="sim-choices" id="simChoices"></div>
       </section>
     </main>
 
@@ -506,6 +539,94 @@ function renderScenes() {
   });
 }
 renderScenes();
+
+let lastAnalysis = null;
+function extractEntities(text) {
+  const out = [];
+  const urls = text.match(/https?:\/\/[^\s，。；、]+|[a-z0-9-]+\.[a-z]{2,}(?:\.[a-z]{2,})?(?:\/[^\s，。；、]*)?/gi) || [];
+  urls.slice(0, 4).forEach(u => {
+    const host = u.replace(/^https?:\/\//i, "").split("/")[0].toLowerCase();
+    const official = /(^|\.)cqjtu\.edu\.cn$/.test(host) || /\.edu\.cn$/.test(host) || /\.gov\.cn$/.test(host);
+    out.push({ label: (official ? "官方域名 " : "非官方域名 ") + host, cls: official ? "safe" : "danger" });
+  });
+  (text.match(/1[3-9]\d{9}/g) || []).slice(0, 2).forEach(p => out.push({ label: "手机号 " + p.slice(0, 3) + "****" + p.slice(7), cls: "" }));
+  (text.match(/(?:微信|QQ|qq)[:：\s]*[A-Za-z0-9_-]{5,}/g) || []).slice(0, 2).forEach(a => out.push({ label: "社交账号 " + a, cls: "danger" }));
+  (text.match(/\d+(?:\.\d+)?\s*(?:元|块|万)/g) || []).slice(0, 2).forEach(m => out.push({ label: "涉及金额 " + m, cls: "" }));
+  return out;
+}
+const _renderResult = renderResult;
+renderResult = function(result) {
+  _renderResult(result);
+  const text = input.value.trim();
+  lastAnalysis = { text: text, result: result };
+  const ents = extractEntities(text);
+  const box = document.getElementById("entityBox");
+  if (ents.length) {
+    box.classList.remove("hidden");
+    document.getElementById("entityRow").innerHTML = ents.map(e => '<span class="entity-tag ' + e.cls + '">' + e.label + "</span>").join("");
+  } else { box.classList.add("hidden"); }
+};
+document.getElementById("copyReport").addEventListener("click", function() {
+  if (!lastAnalysis) return;
+  const r = lastAnalysis.result;
+  const report = "【涉诈线索举报】\n时间：" + new Date().toLocaleString("zh-CN") + "\n风险指数：" + r.score + "（" + r.level + "）\n可疑原文：" + lastAnalysis.text + "\n识别线索：" + (r.clues && r.clues.length ? r.clues.map(c => c.text).join("；") : "无") + "\n说明：由《交大清朗同行》校园反诈智能体辅助识别，建议通过国家反诈中心 App / 96110 / 12381 进一步举报核验。";
+  if (navigator.clipboard) navigator.clipboard.writeText(report);
+  this.textContent = "举报材料已复制 ✓ 粘贴到反诈中心 App 即可";
+});
+const SIM = [
+  { from: "them", text: "同学你好，我是你们辅导员刘老师。学院有一笔助学金补发名单需要核对，你把银行卡号和短信验证码发我，我帮你登记。" },
+  { choices: [
+    { label: "把卡号和验证码发过去", next: 1, bad: true },
+    { label: "先问：老师，我去办公室当面办可以吗？", next: 2 },
+    { label: "不回复，截图发班群问同学", next: 3 }
+  ]},
+  { from: "sys", text: "⚠️ 验证码发出 3 分钟后，你的银行卡被转走 4800 元。真辅导员永远不会索要验证码——这一步就是全剧终。", end: true },
+  { from: "them", text: "不用跑一趟，线上就能办，名额马上截止了，你先扫这个码把保证金交了锁定名额。" },
+  { choices: [
+    { label: "扫码交保证金", next: 5, bad: true },
+    { label: "挂断，去办公室找刘老师本人", next: 6 },
+    { label: "打 96110 咨询", next: 6 }
+  ]},
+  { from: "sys", text: "⚠️ 保证金扫出去就再也回不来了。“催促 + 保证金 + 个人账户”是冒充类诈骗的固定配方。", end: true },
+  { from: "sys", text: "✅ 你在办公室见到了刘老师本人：根本没有这笔补发。截图留证后，你把冒充账号举报给了保卫处，全班躲过一劫。这就是“停一下、核一下、留一下”。", end: true },
+  { from: "sys", text: "✅ 同学回复：大家都收到了同样的消息。班长把截图发给辅导员，确认是冒充账号，保卫处已在全校预警。你没转发谣言，反而成了吹哨人。", end: true }
+];
+let simStep = 0;
+function simRender() {
+  const chat = document.getElementById("simChat"), box = document.getElementById("simChoices");
+  chat.innerHTML = ""; box.innerHTML = "";
+  const path = window._simPath || (window._simPath = []);
+  path.forEach(i => { const s = SIM[i]; if (s.from) chat.innerHTML += '<div class="sim-msg ' + s.from + '">' + s.text + "</div>"; });
+  const cur = SIM[simStep];
+  if (cur.from) {
+    chat.innerHTML += '<div class="sim-msg ' + cur.from + '">' + cur.text + "</div>";
+    if (cur.end) {
+      box.innerHTML = '<button id="simRestart">重新体验</button>';
+      document.getElementById("simRestart").addEventListener("click", () => { window._simPath = []; simStep = 0; simRender(); });
+      return;
+    }
+    simStep += 1; simRenderChoices();
+  }
+}
+function simRenderChoices() {
+  const box = document.getElementById("simChoices"), cur = SIM[simStep];
+  if (!cur.choices) return;
+  box.innerHTML = cur.choices.map((c, i) => '<button data-i="' + i + '">' + c.label + "</button>").join("");
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const c = cur.choices[Number(b.dataset.i)];
+    const chat = document.getElementById("simChat");
+    chat.innerHTML += '<div class="sim-msg me">' + c.label + "</div>";
+    window._simPath.push(simStep - 1);
+    simStep = c.next;
+    const node = SIM[simStep];
+    chat.innerHTML += '<div class="sim-msg ' + node.from + '">' + node.text + "</div>";
+    if (node.end) {
+      box.innerHTML = '<button id="simRestart">重新体验</button>';
+      document.getElementById("simRestart").addEventListener("click", () => { window._simPath = []; simStep = 0; simRender(); });
+    } else { simStep += 1; simRenderChoices(); }
+  }));
+}
+simRender();
 </script>
 </body>
 </html>
