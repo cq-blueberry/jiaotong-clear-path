@@ -263,8 +263,8 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
         <div class="hero-art" aria-label="网络文明与安全插画">
           <div class="orbit orbit-one"></div>
           <div class="orbit orbit-two"></div>
-          <div class="signal-card signal-card-one"><span>风险线索</span><strong>未分析</strong></div>
-          <div class="signal-card signal-card-two"><span>核验路径</span><strong>输入后生成</strong></div>
+          <div class="signal-card signal-card-one"><span>风险线索</span><strong id="heroClueCount">未分析</strong></div>
+          <div class="signal-card signal-card-two"><span>核验路径</span><strong id="heroVerifyPath">输入后生成</strong></div>
           <div class="signal-core"><span>清</span></div>
         </div>
       </section>
@@ -622,6 +622,10 @@ function renderResult(result) {
   $("#clueList").innerHTML = result.clues.length ? result.clues.map(function(clue) { return "<li>" + clue.text + "</li>"; }).join("") : "<li>暂未发现明确风险线索</li>";
   $("#actionList").innerHTML = result.actions.map(function(action) { return "<li>" + action + "</li>"; }).join("");
   $("#evidenceText").textContent = result.evidence;
+  const heroClue = $("#heroClueCount");
+  if (heroClue) heroClue.textContent = result.clues && result.clues.length ? result.clues.length + " 条 · " + result.level : result.level;
+  const heroPath = $("#heroVerifyPath");
+  if (heroPath) heroPath.textContent = result.actions && result.actions.length ? result.actions.length + " 步核验" : "已生成";
   $("#resultTime").textContent = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
   $("#resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
