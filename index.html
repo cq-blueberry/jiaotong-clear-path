@@ -239,6 +239,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .rumor-copy{margin-top:9px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;color:#2f6f6a;cursor:pointer}
 .help-form select{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;font-family:inherit;background:#fff}
 .channel-tip{margin-top:12px;max-width:760px;background:#fdf6ec;border:1px solid #f0dfba;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.8;color:#6b5a2e}
+
+.rumor-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rumor-chips button{border:1px solid #c7ddda;border-radius:999px;padding:7px 14px;font-size:12px;color:#2f6f6a;background:#f0f9f6;cursor:pointer}
+.rumor-chips button.active{background:#2f6f6a;color:#fff}
+.rumor-meta{font-size:12px;color:#60767a;margin-top:10px}
+.rumor-more{margin-top:14px;border:1px solid #2f6f6a;color:#2f6f6a;background:#fff;border-radius:999px;padding:8px 18px;font-size:13px;cursor:pointer}
+.rumor-card.fallback{border-color:#f0dfba;background:#fdf6ec}
+.rumor-card ol{margin:6px 0;padding-left:18px;font-size:12px;color:#4a6367;line-height:1.8}
+.rumor-search{box-sizing:border-box}
+@media(max-width:700px){.rumor-search{max-width:100%}.rumor-chips button{padding:7px 11px}}
 @media(max-width:700px){#photoGrid{grid-template-columns:1fr !important}.signal-card strong{font-size:16px}.train-btns{flex-wrap:wrap}.hero-actions{flex-wrap:wrap}}
 </style>
 </head>
@@ -458,10 +468,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       <section class="panel rumor-panel" id="rumorWall">
         <span class="panel-kicker">交大校园谣言观察站 · RUMOR WALL</span>
         <h2>常见校园谣言，先核实再转发</h2>
-        <p class="vc-sub" style="color:#60767a;font-size:12px;line-height:1.7">以下为典型谣言类型示例（非官方通知），用于识别训练。真实信息以学校官网和学院通知为准。</p>
-        <label style="display:block;font-size:12px;color:#2f6f6a">搜索谣言类型<input class="rumor-search" id="rumorSearch" type="search" placeholder="例：补贴 / 奖学金 / 辅导员"></label>
+        <p class="vc-sub" style="color:#60767a;font-size:12px;line-height:1.7">收录 78 类校园高频谣言与诈骗话术（类型示例，非官方通知），可按分类筛选或搜索关键词；搜不到的类型也会生成核验卡。真实信息以学校官网和学院通知为准。</p>
+        <label style="display:block;font-size:12px;color:#2f6f6a">搜索谣言类型<input class="rumor-search" id="rumorSearch" type="search" placeholder="例：停课 / 放假 / 奖学金 / 快递 / 宿舍停电"></label>
+        <div class="rumor-chips" id="rumorChips" role="group" aria-label="谣言分类筛选"></div>
+        <p class="rumor-meta" id="rumorMeta" aria-live="polite"></p>
         <div class="rumor-grid" id="rumorGrid"></div>
-        <p id="rumorEmpty" class="hidden" style="font-size:12px;color:#60767a;margin-top:10px">没找到这类示例。查不到不等于不存在，可去学校官网核实，或拨打 96110 咨询。</p>
+        <button class="rumor-more" id="rumorMore" type="button">展开全部 78 类</button>
       </section>
 
       <section class="panel civility-panel" id="civility">
@@ -848,16 +860,91 @@ function renderAiCheck() {
   document.getElementById("aiVerdict").textContent = "勾选上方异常项，这里会给出判断与下一步。";
 }
 renderAiCheck();
-const RUMORS = [
-  ["校园补贴点击链接领取", "补贴发放走财务系统，不会用短信外链收集验证码。", "财务处/学生资助中心、辅导员"],
-  ["教务处重新登记银行卡", "教务系统不登记银行卡，财务变更走官方系统。", "教务系统、财务处"],
-  ["辅导员私聊要求转账", "真辅导员不会让学生转个人账户或交保证金。", "当面找辅导员、保卫处"],
-  ["某课程取消考试", "考试安排只以教务系统和学院通知为准。", "教务系统、学院官网"],
-  ["食堂食品安全出事", "无来源的食品安全传言易引发恐慌，先看后勤通报。", "学校后勤、官网公告"],
-  ["奖学金名额内定", "评选有公示程序，名单在学院官网公示。", "学生处、学院公示"]
-];
-document.getElementById("rumorGrid").innerHTML = RUMORS.map(r =>
-  '<div class="rumor-card"><span class="tag">谣言类型示例</span><h4>“' + r[0] + '”</h4><p><b>为什么不可信：</b>' + r[1] + '</p><p><b>官方核验：</b>' + r[2] + '</p><small>正确处理：不转发，先核实，截图留证后向辅导员反馈</small><br><button class="rumor-copy">复制辟谣卡（发班群）</button></div>').join("");
+const RUMORS = [["钱财收费", "校园补贴点击链接领取", "补贴发放走财务系统，不会用短信外链收集验证码和银行卡。", "财务处、学生资助中心、辅导员", "补贴 补助 助学金 奖学金 链接 验证码 短信 领取"], ["教务考试", "临时停课放假通知截图", "停课放假只以学校官网和教务系统通知为准，群聊截图可伪造。", "学校官网、教务系统、辅导员", "停课 放假 假期 取消上课 调休 截图 通知"], ["网络诈骗", "辅导员私聊要求转账", "真辅导员不会让学生转个人账户或交保证金。", "当面找辅导员、保卫处、96110", "辅导员 老师 班主任 私聊 转账 保证金 班费"], ["钱财收费", "奖学金名额内定", "评选有公示程序，名单在学院官网公示，内定收费是诈骗。", "学生处、学院公示、辅导员", "奖学金 助学金 内定 名额 评选 公示 收费"], ["生活安全", "食堂食品安全出事", "无来源的食品安全传言易引发恐慌，先看后勤通报。", "学校后勤、官网公告、辅导员", "食堂 食品安全 食物中毒 饭菜 异物 后勤"], ["网络诈骗", "AI换脸冒充老师或亲友视频借钱", "换脸视频可合成，催促转账又阻断核实是典型信号。", "挂断回拨本人常用号码、当面核实、96110", "AI换脸 视频 老师 亲友 借钱 冒充 合成"], ["教务考试", "某课程取消考试", "考试安排只以教务系统和学院通知为准。", "教务系统、学院官网、任课老师", "取消考试 停考 考试 课程 期末"], ["生活安全", "宿舍停水停电通知", "停水停电以后勤官方通知为准，群转截图常是旧通知。", "后勤处、宿舍管理中心、辅导员", "宿舍 停水 停电 断电 断水 寝室"], ["网络诈骗", "快递丢失理赔点链接", "理赔不走外链填银行卡，更不需要屏幕共享和支付密码。", "快递官方客服、购物平台订单页、96110", "快递 理赔 丢失 破损 包裹 客服 退款"], ["就业考研", "考研内部资料先转账", "内部资料多为冒充学长学姐诈骗，转账后常被拉黑。", "核实身份、平台担保交易、研招网", "考研 资料 内部 学长 学姐 复试 真题"], ["网络诈骗", "演唱会黄牛内部票先转账", "内部票私下转账无担保，票面和二维码都可伪造。", "官方票务平台、场馆公告", "黄牛票 演唱会 门票 内部票 抢票 演出"], ["钱财收费", "助学金补发扫码填银行卡", "助学金走资助系统，不扫码收集银行卡和验证码。", "学生资助中心、辅导员", "助学金 奖学金 补发 扫码 银行卡 贫困补助"], ["教务考试", "考试改时间改考场", "考场调整以教务系统为准，私聊通知可能是钓鱼或恶作剧。", "教务系统、学院官网", "考试 改考场 改时间 考场 调整 教室"], ["教务考试", "成绩提前查或付费改分", "成绩只在教务系统发布，付费改分是诈骗且违规。", "教务系统、学院教务办", "成绩 查分 改分 提前 挂科 分数"], ["教务考试", "挂科清考补考收费名额", "补考清考按学校规定统一安排，不卖名额不收个人费用。", "教务处、学院教务办", "挂科 清考 补考 重修 名额 收费"], ["教务考试", "四六级答案保过", "出售考试答案违法，所谓答案多为诈骗或假题。", "中国教育考试网、教务处", "四六级 英语 答案 保过 CET 听力"], ["教务考试", "选课名额内部转让", "选课走教务系统，名额转让收费多为诈骗。", "教务系统、学院教务办", "选课 名额 转让 抢课 课程"], ["教务考试", "休学退学转专业代办收费", "学籍异动有正式流程，代办收费不可信。", "教务处、学院、辅导员", "休学 退学 转专业 学籍 代办"], ["教务考试", "毕业证学位证提前发放代领", "证书发放有统一安排，代领收费和提前拿证多为骗局。", "教务处、学院官网", "毕业证 学位证 证书 代领 毕业"], ["教务考试", "论文代写包过查重", "代写是学术不端，且常收定金跑路或二次勒索。", "导师、学院、学校学术规范", "论文 代写 包过 查重 毕设 降重"], ["教务考试", "代考替考保过", "代考违法，保过承诺是诈骗，查实双方受处分。", "教务处、辅导员、110", "代考 替考 保过 考试 作弊"], ["教务考试", "竞赛获奖内定证书代办", "正规竞赛有公示名单，内定和买证书不可信。", "竞赛官网、学院、团委", "竞赛 获奖 内定 证书 比赛 奖项"], ["教务考试", "体育测试免测代测收费", "体测免测需正式申请，代测收费违规且易被骗。", "体育部、校医院、辅导员", "体测 体育 免测 代测 800米 1000米"], ["教务考试", "课程免修学分置换收费", "免修和学分认定走教务流程，不收个人费用。", "教务处、学院教务办", "免修 学分 置换 课程 认定"], ["钱财收费", "教务处重新登记银行卡", "教务系统不登记银行卡，财务变更走官方系统。", "教务系统、财务处", "教务 银行卡 登记 财务 退款"], ["钱财收费", "学费补差转个人账户", "学费只走学校官方缴费系统，不转个人账户。", "财务处、官方缴费平台", "学费 补差 缴费 补缴 财务"], ["钱财收费", "教材费转个人微信", "教材收费有正式通知，不转个人微信。", "辅导员、班长、学院通知", "教材 书费 教材费 微信 收费"], ["钱财收费", "班费团费私聊催缴", "班费团费应有公开明细，私聊催缴先核实收款人。", "辅导员、班长、团支书", "班费 团费 催缴 收费 班级"], ["钱财收费", "宿舍费空调费补缴链接", "住宿收费走学校系统，短信外链补缴是钓鱼。", "财务处、后勤处、辅导员", "宿舍费 住宿费 空调费 补缴 链接"], ["钱财收费", "培训住宿退费点链接", "退费不走外链填银行卡验证码。", "原报名官方渠道、财务处", "退费 退款 培训 住宿 链接"], ["钱财收费", "医保社保停用补缴", "医保社保只走官方渠道，停用短信多为钓鱼。", "医保局官方渠道、校医院", "医保 社保 停用 补缴 医疗保险"], ["钱财收费", "ETC失效重新认证", "ETC认证不走短信外链填银行卡。", "银行或ETC官方渠道", "ETC 失效 认证 高速 银行卡"], ["钱财收费", "校园卡充值优惠代充", "低价代充常盗刷跑路，充值走官方渠道。", "学校一卡通中心、官方App", "校园卡 一卡通 充值 代充 优惠"], ["钱财收费", "免费美容体验分期贷款", "免费体验引流美容贷，分期协议可能背上贷款。", "拒绝上门推销、辅导员、96110", "美容 美容贷 分期 免费体验 推销 贷款"], ["钱财收费", "同学重病捐款转个人账户", "捐款认准学校或医院官方募捐渠道，无证明不转个人账户。", "学院、学校官网、医院官方渠道", "捐款 募捐 重病 求助 慈善 筹款"], ["钱财收费", "国家奖助学金取消传言", "奖助政策以教育部和学校正式通知为准，不靠群转消息。", "学生处、资助中心、学校官网", "奖学金 助学金 取消 政策 国家"], ["就业考研", "实习押金入职退还", "入职前收费是高风险信号，正规实习不收押金。", "学校就业网、辅导员、96110", "实习 押金 入职 保证金 工作"], ["就业考研", "付费内推保过面试", "正规招聘不收费，保过内推是诱饵。", "学校就业网、企业官网", "内推 保过 面试 招聘 求职 工作"], ["就业考研", "考证培训包过限时交费", "包过加限时催促是双红旗，先核实机构资质。", "考试官方网站、学校通知", "考证 培训 包过 证书 计算机 等级"], ["就业考研", "考证退费客服链接", "退费走原报名官方系统，不点客服外链。", "考试报名系统、官方客服", "考证 退费 培训 客服 退款"], ["就业考研", "留学保录取大额定金", "保录取大额定金高风险，先核资质和合同。", "学校国际交流处、正规中介资质查询", "留学 保录取 中介 定金 出国 申请"], ["就业考研", "招聘先交服装培训费", "正规招聘不收服装费培训费，收费上岗是诈骗。", "学校就业网、企业官网", "招聘 服装费 培训费 兼职 上岗"], ["就业考研", "模特兼职拍照培训费", "收费拍照培训多为诈骗，先核公司资质。", "学校就业网、96110", "模特 兼职 拍照 培训 礼仪"], ["就业考研", "家教中介先交信息费", "先交信息费后跑路常见，核实中介并签协议。", "学校勤工助学中心、辅导员", "家教 中介 信息费 兼职 辅导"], ["就业考研", "考公考编培训包过", "包过承诺不可信，培训交费先核机构和合同。", "官方招考网站、学校就业网", "考公 考编 公务员 培训 包过 事业编"], ["就业考研", "驾照免考代办", "驾照必须本人考试，免考代办违法诈骗。", "交管12123、驾校官方渠道", "驾照 免考 代办 驾校 科目"], ["就业考研", "简历包装名企直通车", "直通车收费多为虚假承诺，招聘走企业官方渠道。", "企业官网、学校就业网", "简历 包装 名企 直通车 求职"], ["就业考研", "考研复试保过内部名额", "复试无内部名额，收费保过是诈骗。", "研招网、报考院校官网", "考研 复试 保过 名额 调剂"], ["生活安全", "查寝门禁临时收费登记", "查寝门禁管理有正式通知，不现场收费不扫码填银行卡。", "宿舍管理中心、辅导员、保卫处", "查寝 门禁 宿舍 寝室 登记 收费"], ["生活安全", "宿舍空调维修扫码付费", "维修走后勤报修系统，私下扫码付费先核实。", "后勤报修系统、宿舍管理中心", "空调 维修 宿舍 报修 付费"], ["生活安全", "图书馆闭馆占座清场传言", "开闭馆以图书馆官网为准，占座传言先核实。", "图书馆官网、学校公告", "图书馆 闭馆 占座 自习 开馆"], ["生活安全", "校车停运改线通知", "校车安排以后勤或学校通知为准，截图可能是旧消息。", "后勤处、学校官网", "校车 停运 改线 班车 交通"], ["生活安全", "暴雨暴雪灾害停课传言", "灾害停课以学校和气象部门正式通知为准。", "学校官网、气象部门、辅导员", "暴雨 暴雪 天气 灾害 停课 放假 台风"], ["生活安全", "传染病疫情封校传言", "疫情信息以学校和卫健部门通报为准，不传未证实消息。", "学校官网、校医院、卫健部门", "疫情 传染病 封校 流感 病毒 核酸"], ["生活安全", "校园安全事件夸大传言", "突发事件以学校和公安通报为准，不转发血腥夸大版本。", "学校官网、保卫处、公安通报", "安全事件 打架 坠楼 事故 校园 警情"], ["生活安全", "失物招领寻人转发收费", "寻人寻物先核实发布者和联系方式，收费转发不可信。", "保卫处、辅导员、学校官方平台", "失物 招领 寻人 丢失 寻找 钱包"], ["生活安全", "快递驿站关闭包裹清退", "驿站营业以现场和官方通知为准，清退链接多为钓鱼。", "快递驿站现场、快递官方客服", "快递 驿站 关闭 包裹 清退 取件"], ["生活安全", "校外租房低价先交定金", "没看房先交定金、异地房东寄钥匙是租房诈骗。", "实地看房、核对房产证和合同", "租房 房东 定金 房子 出租 合租"], ["生活安全", "二手交易先付定金脱离平台", "脱离平台失去担保，先钱后货风险最高。", "平台担保交易、当面验货", "二手 交易 定金 闲置 手机 电脑"], ["生活安全", "校庆活动门票内部发放", "活动门票以学校官方渠道为准，内部票收费多为诈骗。", "学校官网、团委、学院通知", "校庆 活动 门票 晚会 演出 票"], ["生活安全", "食堂涨价关门传言", "食堂价格和营业以学校后勤公告为准。", "后勤处、学校官网", "食堂 涨价 关门 饭菜 价格"], ["生活安全", "校园施工封路绕行传言", "封路绕行以学校通知和现场标识为准。", "学校官网、保卫处、后勤处", "施工 封路 绕行 道路 校园"], ["网络诈骗", "AI语音冒充亲友借钱", "声音可克隆，催促保密转账先回拨本人号码。", "回拨亲友常用号码、96110", "AI语音 语音 亲友 借钱 冒充 妈妈 儿子"], ["网络诈骗", "冒充公检法安全账户", "公检法没有安全账户，不会电话办案要求转账保密。", "挂断拨打110、96110", "公检法 警察 检察院 安全账户 洗钱 涉案"], ["网络诈骗", "冒充客服退款屏幕共享", "退款走官方订单页，屏幕共享等于交出手机。", "官方订单页、官方客服热线、96110", "客服 退款 屏幕共享 电商 质量问题"], ["网络诈骗", "账号冻结注销影响征信", "注销贷款和征信修复是经典诈骗，征信不能花钱修复。", "96110、银行官方热线、中国人民银行征信中心", "账号冻结 注销 征信 贷款 白条 修复"], ["网络诈骗", "校园网认证钓鱼链接", "账号密码只在学校官方系统输入，短信认证链接是钓鱼。", "学校网络中心、学校官网", "校园网 认证 网络 账号 密码 链接 wifi"], ["网络诈骗", "游戏账号皮肤低价充值", "低价代充和索要密码是盗号盗刷，充值走官方渠道。", "游戏官方充值渠道、96110", "游戏 账号 皮肤 充值 代充 装备"], ["网络诈骗", "机票退改签理赔链接", "退改签只走航司官方App和客服，理赔外链是诈骗。", "航司官方App、官方客服", "机票 退改签 航班 取消 理赔 飞机"], ["网络诈骗", "网恋对象投资提现保证金", "网恋带投资、提现交保证金是杀猪盘收割。", "停止转账、96110、110", "网恋 投资 杀猪盘 提现 保证金 虚拟货币"], ["网络诈骗", "刷单垫付返佣日结", "刷单违法且必亏，垫付返佣是诈骗。", "拒绝并举报、96110、12381", "刷单 垫付 返佣 兼职 点赞 任务"], ["网络诈骗", "社团招新收费会员名额", "社团招新以学校社团管理通知为准，收费名额先核实。", "团委、社团联合会、辅导员", "社团 招新 会员 收费 协会 纳新"], ["网络诈骗", "中奖抽奖交邮费税费", "中奖先交费必假，官方活动在官方平台内完成。", "官方活动平台、96110", "中奖 抽奖 邮费 税费 领奖 红包"], ["网络诈骗", "亲友换号借钱转新账户", "换号借钱先打电话或视频核实本人。", "拨打亲友原号码核实、96110", "亲友 换号 借钱 亲戚 朋友 微信"], ["网络诈骗", "冒充老师收资料费培训费", "收费通知先向老师本人和学院核实，不扫个人码。", "任课老师、学院、辅导员", "老师 资料费 培训费 收费 扫码 教师"], ["网络诈骗", "虚假投资老师带单保证收益", "保证收益的投资都是诈骗，小额返利是放长线。", "96110、110、证监会官方渠道", "投资 带单 保证收益 股票 基金 理财"], ["网络诈骗", "扫码领红包填支付密码", "领红包不需要支付密码，索要密码是盗刷。", "96110、支付平台官方客服", "扫码 红包 支付密码 领取 优惠"], ["网络诈骗", "陌生链接域名冒充学校官网", "非 edu.cn 域名自称学校高度可疑，先看域名再操作。", "学校官网、辅导员、网络中心", "链接 域名 官网 钓鱼 网站 学校"]];
+const RUMOR_CATS = ["全部","教务考试","钱财收费","就业考研","生活安全","网络诈骗"];
+const RUMOR_SYN = {"放假":["放假","停课","假期"],"停课":["停课","放假"],"老师":["老师","辅导员","教师"],"辅导员":["辅导员","老师"],"助学金":["助学金","奖学金","补贴"],"奖学金":["奖学金","助学金"],"补贴":["补贴","助学金","补助"],"寝室":["寝室","宿舍"],"宿舍":["宿舍","寝室"],"吃饭":["食堂","饭菜"],"食堂":["食堂","饭菜"],"门票":["门票","黄牛票","票"],"兼职":["兼职","刷单","招聘"],"工作":["工作","招聘","实习","求职"],"借钱":["借钱","转账"],"转账":["转账","借钱"],"链接":["链接","钓鱼","域名"],"退款":["退款","退费","理赔"],"退费":["退费","退款"],"考试":["考试","考场"],"生病":["疫情","传染病","医保"],"疫情":["疫情","传染病"],"捐款":["捐款","募捐","慈善"],"租房":["租房","房东"],"二手":["二手","闲置"],"游戏":["游戏","皮肤","账号"],"快递":["快递","包裹","驿站"],"机票":["机票","航班","退改签"],"考研":["考研","复试"],"考证":["考证","证书","培训"],"留学":["留学","出国"],"美容":["美容","分期"],"投资":["投资","理财","网恋"],"客服":["客服","退款"],"警察":["警察","公检法"],"征信":["征信","注销","冻结"],"校园网":["校园网","网络","认证"],"图书馆":["图书馆","自习"],"校车":["校车","班车"],"天气":["天气","暴雨","暴雪","灾害"],"社团":["社团","招新"],"竞赛":["竞赛","比赛","获奖"],"论文":["论文","代写"],"代考":["代考","替考"],"黄牛":["黄牛票","门票"],"停电":["停电","断电"],"停水":["停水","断水"]};
+let rumorCat = "全部", rumorExpanded = false;
+function rumorEsc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function rumorSubseq(q,h){let i=0;for(const c of h){if(c===q[i])i++;if(i===q.length)return true;}return q.length>0&&i===q.length;}
+function rumorMatch(r,q){
+  if(!q) return 1;
+  const hay=(r[1]+" "+r[2]+" "+r[3]+" "+r[4]).toLowerCase();
+  const tokens=q.toLowerCase().split(/\s+/).filter(Boolean);
+  let score=0;
+  for(const tok of tokens){
+    const terms=RUMOR_SYN[tok]||[tok];
+    let hit=0;
+    for(const term of terms){
+      if(r[1].includes(term)) hit=Math.max(hit,5); else if(r[4].includes(term)) hit=Math.max(hit,3);
+      else if(hay.includes(term)) hit=Math.max(hit,2);
+      else if(term.length>=2&&rumorSubseq(term,hay)) hit=Math.max(hit,1);
+    }
+    if(!hit) return 0;
+    score+=hit;
+  }
+  return score;
+}
+function rumorCardHtml(r){
+  const i=RUMORS.indexOf(r);
+  return '<div class="rumor-card"><span class="tag">'+rumorEsc(r[0])+'</span><h4>“'+rumorEsc(r[1])+'”</h4><p><b>为什么不可信：</b>'+rumorEsc(r[2])+'</p><p><b>官方核验：</b>'+rumorEsc(r[3])+'</p><small>正确处理：不转发，先核实，截图留证后向辅导员反馈</small><br><button class="rumor-copy" data-idx="'+i+'">复制辟谣卡（发班群）</button></div>';
+}
+function rumorFallbackHtml(q){
+  return '<div class="rumor-card fallback"><span class="tag">未收录类型核验卡</span><h4>“'+rumorEsc(q)+'”这类说法，先按五查处理</h4>'
+  +'<p>谣言墙暂未收录这一类，查不到不等于不存在，更不等于可信。未经核实不要转发。</p>'
+  +'<ol><li><b>查来源：</b>最初发布账号是谁，有没有原文链接和发布时间</li>'
+  +'<li><b>查官网：</b>学校官网、学院公众号、教务/财务系统里有没有对应通知</li>'
+  +'<li><b>问辅导员：</b>把截图发给辅导员或班长核实，不按消息里的联系方式回拨</li>'
+  +'<li><b>不转发：</b>核实前不转班群、不评论扩散，转发即二次传播</li>'
+  +'<li><b>截图留证：</b>保存原文、账号、时间和链接；网上不良信息拨打 12377 举报，涉诈拨打 96110</li></ol>'
+  +'<button class="rumor-copy" data-fallback="'+rumorEsc(q)+'">复制辟谣提醒（发班群）</button></div>';
+}
+function renderRumors(){
+  const input=document.getElementById("rumorSearch");
+  const q=input?input.value.trim():"";
+  let list=RUMORS.filter(r=>rumorCat==="全部"||r[0]===rumorCat);
+  if(q){
+    list=list.map(r=>[rumorMatch(r,q),r]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  }
+  const grid=document.getElementById("rumorGrid");
+  const meta=document.getElementById("rumorMeta");
+  const more=document.getElementById("rumorMore");
+  if(q&&list.length===0){
+    grid.innerHTML=rumorFallbackHtml(q);
+    meta.textContent="搜索“"+q+"”未命中已收录类型，已生成未收录类型核验卡（共收录 "+RUMORS.length+" 类）。";
+    more.classList.add("hidden");
+    return;
+  }
+  const shown=(q||rumorExpanded)?list:list.slice(0,12);
+  grid.innerHTML=shown.map(rumorCardHtml).join("");
+  meta.textContent=q?("搜索“"+q+"”命中 "+list.length+" 类"+(rumorCat!=="全部"?"（分类："+rumorCat+"）":"")+"。")
+    :("共收录 "+RUMORS.length+" 类"+(rumorCat!=="全部"?"，分类“"+rumorCat+"”共 "+list.length+" 类":"")+"，当前显示 "+shown.length+" 类。");
+  if(!q&&list.length>12){
+    more.classList.remove("hidden");
+    more.textContent=rumorExpanded?("收起，只看常用 12 类"):("展开全部 "+list.length+" 类");
+  }else more.classList.add("hidden");
+}
+(function initRumorWall(){
+  const chips=document.getElementById("rumorChips");
+  chips.innerHTML=RUMOR_CATS.map(c=>'<button type="button" data-cat="'+c+'" class="'+(c==="全部"?"active":"")+'" aria-pressed="'+(c==="全部")+'">'+c+'</button>').join("");
+  chips.addEventListener("click",e=>{
+    const btn=e.target.closest("button[data-cat]"); if(!btn)return;
+    rumorCat=btn.dataset.cat; rumorExpanded=false;
+    chips.querySelectorAll("button").forEach(b=>{b.classList.toggle("active",b===btn);b.setAttribute("aria-pressed",b===btn);});
+    renderRumors();
+  });
+  document.getElementById("rumorMore").addEventListener("click",()=>{rumorExpanded=!rumorExpanded;renderRumors();});
+  document.getElementById("rumorSearch").addEventListener("input",renderRumors);
+  document.getElementById("rumorGrid").addEventListener("click",e=>{
+    const btn=e.target.closest(".rumor-copy"); if(!btn)return;
+    if(btn.dataset.fallback!==undefined){
+      copyText("【校园辟谣提醒】关于“"+btn.dataset.fallback+"”的说法暂未核实，请先查来源、查学校官网、问辅导员，核实前不要转发；截图留证，网上不良信息可拨打12377举报，涉诈拨打96110。——《交大清朗同行》 https://cq-blueberry.github.io/jiaotong-clear-path/",btn,"辟谣提醒已复制 ✓ 可发班群");
+    }else{
+      const r=RUMORS[Number(btn.dataset.idx)];
+      copyText("【校园辟谣提醒】“"+r[1]+"”这类说法不可信："+r[2]+" 请到"+r[3]+"核实，不要转发未经证实的信息。——《交大清朗同行》 https://cq-blueberry.github.io/jiaotong-clear-path/",btn,"辟谣卡已复制 ✓ 可发班群");
+    }
+  });
+  renderRumors();
+})();
 const CIV = [
   { q: "看到没有来源的“校园大瓜”，你会怎么做？", opts: ["先转发到班群再说", "查官网/问辅导员核实后再决定", "添油加醋评论几句"], a: 1, fb: "未经证实的信息转发即传播，核实后再决定是否分享。" },
   { q: "同学的聊天记录能直接发到群里吗？", opts: ["能，大家看看热闹", "不能，未经同意泄露他人隐私", "打码后随便发"], a: 1, fb: "聊天记录含他人隐私，未经同意公开可能侵权。" },
@@ -998,22 +1085,6 @@ document.querySelectorAll(".cool-cb").forEach(cb => cb.addEventListener("change"
   v.textContent = n === 0 ? "勾选你现在遇到的情况，这里会给出判断。身份核验话术：“我先挂断，用你原来的号码打回去确认；真有事我们当面说。”"
     : n === 1 ? "⚠️ 已命中 1 项：先停 30 秒，通过学校官网、辅导员本人或亲友常用号码核实，再决定转不转。"
     : "🚨 已命中 " + n + " 项：不要转账、不要发验证码。截图留证，拨打 96110 咨询；已转账立即打 110 并联系银行止付。";
-}));
-// 谣言搜索 + 辟谣卡复制
-const rumorSearch = document.getElementById("rumorSearch");
-if (rumorSearch) rumorSearch.addEventListener("input", () => {
-  const q = rumorSearch.value.trim();
-  let shown = 0;
-  document.querySelectorAll("#rumorGrid .rumor-card").forEach(card => {
-    const hit = !q || card.textContent.includes(q);
-    card.style.display = hit ? "" : "none";
-    if (hit) shown++;
-  });
-  document.getElementById("rumorEmpty").classList.toggle("hidden", shown > 0);
-});
-document.querySelectorAll(".rumor-copy").forEach((btn, i) => btn.addEventListener("click", () => {
-  const r = RUMORS[i];
-  copyText("【校园辟谣提醒】“" + r[0] + "”这类说法不可信：" + r[1] + " 请到" + r[2] + "核实，不要转发未经证实的信息。——《交大清朗同行》 https://cq-blueberry.github.io/jiaotong-clear-path/", btn, "辟谣卡已复制 ✓ 可发班群");
 }));
 // 举报渠道分流
 const CHANNELS = {
