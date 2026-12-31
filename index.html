@@ -499,18 +499,6 @@ textarea:focus { border-color: #75bdb4; box-shadow: 0 0 0 3px rgba(77,183,177,.1
         <div class="check-list" style="margin:0 auto" id="photoCheck"></div>
         <div class="check-verdict" id="photoVerdict" style="margin:14px auto 0">勾选你发现的异常项。</div>
       </section>
-      <section class="panel" id="testRecords">
-        <span class="panel-kicker">测试说明与局限 · TEST RECORDS</span>
-        <h2>这个工具测过什么、测得怎么样</h2>
-        <p class="vc-sub" style="color:#60767a;font-size:12px;line-height:1.7">以下为开发阶段的真实测试记录（2026-12-28），不写“准确率 100%”：复测用的是同一批样本，属于开发集复测，不等于真实场景准确率。</p>
-        <div class="rumor-grid">
-          <div class="rumor-card"><span class="tag">样本构成</span><h4>50 条样本</h4><p>风险样本 30 条，覆盖补贴、冒充、刷单、内推、退改签、游戏二手、租房、AI 换脸语音、培训考证、贷款等 12 类校园高频场景；正常样本 20 条，为教务、学院、图书馆、社团等校内通知。</p></div>
-          <div class="rumor-card"><span class="tag">首轮 → 复测</span><h4>82% → 96%（开发集复测）</h4><p>首轮准确率 82%（41/50），风险检出率 70%，误报率 0%。针对 9 条漏报补齐 5 类特征（规则由 14 类扩至 19 类）后，同批样本复测准确率 96%（48/50），检出率 93.3%（28/30），误报率 0%。</p></div>
-          <div class="rumor-card"><span class="tag">误判与不确定</span><h4>仍漏报 2 条弱信号</h4><p>复测仍漏报“实习押金”（26 分）和“冒充学长卖资料”（20 分），均为单线索弱信号；信息不足的内容系统输出“无法判断”并引导走核验入口，不强行下结论。</p></div>
-          <div class="rumor-card"><span class="tag">人工复核方式</span><h4>分数之后必须人工核验</h4><p>工具只给风险线索和核验路径；最终判断靠人工到学校官网、教务/财务系统、辅导员、96110 等官方渠道复核。演示时可用页面 5 个快速示例逐个验证。</p></div>
-        </div>
-        <p style="font-size:12px;color:#60767a;line-height:1.7;margin-top:12px">模型局限：规则引擎只能识别已知话术特征，新套路可能漏检；大模型解释可能出错。本工具用于辅助识别常见风险，结果可能存在误判或漏判，最终以学校、公安机关和官方平台核实结果为准。</p>
-      </section>
     </main>
 
     <footer class="footer">
