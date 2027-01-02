@@ -1,0 +1,8 @@
+# 《交大清朗同行》Netlify 配置
+# 站点 jiaotong-clear-path 由 GitHub 仓库 cq-blueberry/jiaotong-clear-path Git 部署。
+# 大模型解释函数在 netlify/functions/analyze.js，智谱 Key 放在 Netlify
+# 环境变量 ZHIPU_API_KEY（Site settings → Environment variables），不进仓库。
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
