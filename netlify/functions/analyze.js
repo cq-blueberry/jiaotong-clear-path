@@ -89,32 +89,34 @@ exports.handler = async (event) => {
     return jsonResponse(502, { error: "model_unavailable", reason: "no_key" }, origin);
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  let data;
-  try {
-    const resp = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
-      body: JSON.stringify({
-        model: "glm-4.7-flash",
-        temperature: 0.2,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: text },
-        ],
-      }),
-      signal: controller.signal,
-    });
-    if (!resp.ok) {
-      return jsonResponse(502, { error: "model_unavailable", reason: "upstream_" + resp.status }, origin);
-    }
-    data = await resp.json();
-  } catch (e) {
-    return jsonResponse(502, { error: "model_unavailable" }, origin);
-  } finally {
-    clearTimeout(timer);
+  // 免费模型并发限流(429)常见：主模型重试，仍失败切备用免费模型
+  const models = ["glm-4.7-flash", "glm-4.7-flash", "glm-4-flash-250414"];
+  let data = null, lastStatus = 0, usedModel = models[0];
+  for (let i = 0; i < models.length && !data; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 1500 * i));
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const resp = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+        body: JSON.stringify({
+          model: models[i],
+          temperature: 0.2,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: text },
+          ],
+        }),
+        signal: controller.signal,
+      });
+      lastStatus = resp.status;
+      if (resp.ok) { data = await resp.json(); usedModel = models[i]; }
+    } catch (e) { lastStatus = 0; } finally { clearTimeout(timer); }
+  }
+  if (!data) {
+    return jsonResponse(502, { error: "model_unavailable", reason: "upstream_" + lastStatus }, origin);
   }
 
   let result;
@@ -133,7 +135,7 @@ exports.handler = async (event) => {
     clues: strArr(result.clues, 6, 200),
     actions: strArr(result.actions, 5, 200),
     evidence: str(result.evidence, 600),
-    provider: "glm-4.7-flash",
+    provider: usedModel,
   };
   if (!out.summary) {
     return jsonResponse(502, { error: "model_unavailable" }, origin);
