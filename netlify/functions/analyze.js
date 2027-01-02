@@ -86,7 +86,7 @@ exports.handler = async (event) => {
 
   const apiKey = process.env.ZHIPU_API_KEY;
   if (!apiKey) {
-    return jsonResponse(502, { error: "model_unavailable" }, origin);
+    return jsonResponse(502, { error: "model_unavailable", reason: "no_key" }, origin);
   }
 
   const controller = new AbortController();
@@ -108,7 +108,7 @@ exports.handler = async (event) => {
       signal: controller.signal,
     });
     if (!resp.ok) {
-      return jsonResponse(502, { error: "model_unavailable" }, origin);
+      return jsonResponse(502, { error: "model_unavailable", reason: "upstream_" + resp.status }, origin);
     }
     data = await resp.json();
   } catch (e) {
